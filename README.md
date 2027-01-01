@@ -1,3 +1,4 @@
+<img width="1704" height="1708" alt="1000107917" src="https://github.com/user-attachments/assets/c2c9ca8f-0282-4ea2-8c39-d98268b1d309" />
 # Nerdsa
 
 ### Master data structures and algorithms in Python, entirely offline.
