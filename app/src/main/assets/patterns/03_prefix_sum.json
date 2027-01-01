@@ -1,0 +1,1032 @@
+{
+  "id": "prefix_sum",
+  "number": 3,
+  "name": "Prefix Sum",
+  "category": "Array",
+  "idea": "Precompute running totals P where P[i] is the sum of the first i elements. Any range sum [l..r] becomes O(1): P[r + 1] - P[l]. Combined with a hashmap of seen prefix sums, you can count or maximize subarrays matching a target sum in linear time.",
+  "when_to_use": [
+    "Many repeated range sum queries on an immutable array.",
+    "Count or find subarrays with sum equal to k (especially with negative numbers).",
+    "Balance left side vs right side sums."
+  ],
+  "template": "P = [0]\nfor x in a:\n    P.append(P[-1] + x)\n# sum(a[l..r]) == P[r + 1] - P[l]\n\ncnt, run, seen = 0, 0, {0: 1}\nfor x in a:\n    run += x\n    cnt += seen.get(run - k, 0)\n    seen[run] = seen.get(run, 0) + 1",
+  "dry_run": "a = [1, 1, 1], k = 2.\nPrefix sums: 0 -> 1 -> 2 -> 3.\nWhen run=2, run-k=0 was seen once (+1).\nWhen run=3, run-k=1 was seen once (+1). Total = 2.",
+  "time_complexity": "O(n) build / O(1) query",
+  "space_complexity": "O(n)",
+  "problems": [
+    {
+      "id": "lc_303",
+      "lc_number": 303,
+      "title": "Range Sum Query - Immutable",
+      "difficulty": "Easy",
+      "statement": "Design a class NumArray initialized with an integer list nums that supports sumRange(left, right), returning the inclusive sum from index left to right.",
+      "examples": [
+        {
+          "input": "NumArray([-2, 0, 3, -5, 2, -1]), sumRange(0, 2)",
+          "output": "1",
+          "explanation": "-2 + 0 + 3 = 1."
+        },
+        {
+          "input": "sumRange(2, 5)",
+          "output": "-1",
+          "explanation": "3 - 5 + 2 - 1 = -1."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 10,000",
+        "Up to 10,000 sumRange calls."
+      ],
+      "hints": [
+        "Store a prefix array with leading 0: prefix[i + 1] = prefix[i] + nums[i].",
+        "sumRange(l, r) is simply prefix[r + 1] - prefix[l].",
+        "Leading 0 avoids special-casing l == 0."
+      ],
+      "starter_code": "class NumArray:\n    def __init__(self, nums: list[int]):\n        pass\n\n    def sumRange(self, left: int, right: int) -> int:\n        pass\n",
+      "expected_time": "O(n) init, O(1) query",
+      "expected_space": "O(n)",
+      "mode": "class",
+      "entry_point": "NumArray",
+      "arg_types": [],
+      "return_type": "value",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "ops": [
+            "NumArray",
+            "sumRange",
+            "sumRange",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                -2,
+                0,
+                3,
+                -5,
+                2,
+                -1
+              ]
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "expected": [
+            null,
+            1,
+            -1,
+            -3
+          ]
+        },
+        {
+          "sample": true,
+          "ops": [
+            "NumArray",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                5
+              ]
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            null,
+            5
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            null,
+            10,
+            5
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                -1,
+                -2,
+                -3
+              ]
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            null,
+            -6,
+            -2
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            null,
+            0,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                10,
+                -10,
+                10,
+                -10
+              ]
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            null,
+            0,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                4,
+                7,
+                2,
+                9
+              ]
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            null,
+            11
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                100,
+                200,
+                300
+              ]
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            null,
+            500
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                -5,
+                5,
+                -5,
+                5,
+                1
+              ]
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "expected": [
+            null,
+            1,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "NumArray",
+            "sumRange"
+          ],
+          "args": [
+            [
+              [
+                3,
+                1,
+                4,
+                1,
+                5,
+                9
+              ]
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "expected": [
+            null,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_724",
+      "lc_number": 724,
+      "title": "Find Pivot Index",
+      "difficulty": "Easy",
+      "statement": "Find the leftmost index i where the sum of elements strictly to its left equals the sum of elements strictly to its right. Return -1 if no such index exists.",
+      "examples": [
+        {
+          "input": "nums = [1, 7, 3, 6, 5, 6]",
+          "output": "3",
+          "explanation": "Left sum 1+7+3 = 11 equals right sum 5+6 = 11."
+        },
+        {
+          "input": "nums = [1, 2, 3]",
+          "output": "-1",
+          "explanation": "No index balances both sides."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 10,000",
+        "-1,000 <= nums[i] <= 1,000"
+      ],
+      "hints": [
+        "Compute total = sum(nums) once.",
+        "As you walk with left_sum, the right sum is total - left_sum - nums[i].",
+        "Check index 0 and index n-1 naturally (empty side sums to 0)."
+      ],
+      "starter_code": "def pivot_index(nums: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "pivot_index",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              7,
+              3,
+              6,
+              5,
+              6
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              1,
+              -1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              0
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -1,
+              0,
+              1,
+              1,
+              0
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              0
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "lc_560",
+      "lc_number": 560,
+      "title": "Subarray Sum Equals K",
+      "difficulty": "Medium",
+      "statement": "Given an integer list nums (which may include negatives and zeros) and an integer k, return the total count of contiguous subarrays whose elements sum to k.",
+      "examples": [
+        {
+          "input": "nums = [1, 1, 1], k = 2",
+          "output": "2",
+          "explanation": "Subarrays [1,1] at (0..1) and (1..2)."
+        },
+        {
+          "input": "nums = [1, 2, 3], k = 3",
+          "output": "2",
+          "explanation": "[1,2] and [3]."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 20,000",
+        "-1,000 <= nums[i] <= 1,000"
+      ],
+      "hints": [
+        "Sliding window fails because negative numbers are allowed.",
+        "Track running sum `run` and a hashmap `seen = {0: 1}` of earlier prefix counts.",
+        "Each step adds `seen.get(run - k, 0)` to the answer."
+      ],
+      "starter_code": "def subarray_sum(nums: list[int], k: int) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "subarray_sum",
+      "arg_types": [
+        "list",
+        "int"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            2
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          "expected": 6
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -1,
+              1
+            ],
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              -1,
+              0
+            ],
+            0
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              3,
+              4,
+              7,
+              2,
+              -3,
+              1,
+              4,
+              2
+            ],
+            7
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              2,
+              2
+            ],
+            4
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -2,
+              2,
+              -2,
+              2
+            ],
+            0
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "lc_238",
+      "lc_number": 238,
+      "title": "Product of Array Except Self",
+      "difficulty": "Medium",
+      "statement": "Given an integer list nums, return an array answer where answer[i] is the product of every element of nums except nums[i], without using division.",
+      "examples": [
+        {
+          "input": "nums = [1, 2, 3, 4]",
+          "output": "[24, 12, 8, 6]",
+          "explanation": "Prefix products times suffix products."
+        },
+        {
+          "input": "nums = [-1, 1, 0, -3, 3]",
+          "output": "[0, 0, 9, 0, 0]",
+          "explanation": "Only the index holding 0 gets a nonzero product."
+        }
+      ],
+      "constraints": [
+        "2 <= len(nums) <= 100,000",
+        "Avoid division; aim for O(n) time."
+      ],
+      "hints": [
+        "First pass left-to-right storing the product of everything before index i.",
+        "Second pass right-to-left multiplying by the running suffix product.",
+        "You only need two scalar accumulators beyond the output list."
+      ],
+      "starter_code": "def product_except_self(nums: list[int]) -> list[int]:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1) extra",
+      "mode": "function",
+      "entry_point": "product_except_self",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            24,
+            12,
+            8,
+            6
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              -1,
+              1,
+              0,
+              -3,
+              3
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            9,
+            0,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            3,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              4,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -2,
+              -3,
+              -4
+            ]
+          ],
+          "expected": [
+            -24,
+            -12,
+            -8,
+            -6
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              0,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            0,
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              2,
+              -3,
+              4
+            ]
+          ],
+          "expected": [
+            -24,
+            12,
+            -8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_525",
+      "lc_number": 525,
+      "title": "Contiguous Array",
+      "difficulty": "Medium",
+      "statement": "Given a binary array containing only 0s and 1s, return the length of the longest contiguous subarray that has an equal number of 0s and 1s.",
+      "examples": [
+        {
+          "input": "nums = [0, 1]",
+          "output": "2",
+          "explanation": "The whole array has one 0 and one 1."
+        },
+        {
+          "input": "nums = [0, 1, 0]",
+          "output": "2",
+          "explanation": "Either [0, 1] or [1, 0]."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 100,000",
+        "nums[i] is 0 or 1."
+      ],
+      "hints": [
+        "Treat 0 as -1 and 1 as +1; equal counts means subarray sum 0.",
+        "Record only the FIRST index where each running balance appears.",
+        "Seed the map with {0: -1} to handle balanced prefixes starting at index 0."
+      ],
+      "starter_code": "def find_max_length(nums: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "find_max_length",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              1
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              1,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "expected": 6
+        }
+      ]
+    }
+  ]
+}

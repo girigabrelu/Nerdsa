@@ -1,0 +1,1296 @@
+{
+  "id": "trie",
+  "number": 18,
+  "name": "Trie",
+  "category": "Most Asked",
+  "idea": "A prefix tree of characters where each root-to-node path spells a prefix. Insert, exact search, and prefix checks all run in O(word length) regardless of dictionary size.",
+  "when_to_use": [
+    "Prefix search and autocomplete.",
+    "Many words and repeated lookups.",
+    "Board word search against a dictionary."
+  ],
+  "template": "class Trie:\n    def __init__(self): self.root = {}\n    def insert(self, w):\n        node = self.root\n        for ch in w: node = node.setdefault(ch, {})\n        node['$'] = True\n    def starts_with(self, p):\n        node = self.root\n        for ch in p:\n            if ch not in node: return False\n            node = node[ch]\n        return True",
+  "dry_run": "Insert 'app' and 'apple': shared path a->p->p has end marker '$' at second 'p' and at 'e'.",
+  "time_complexity": "O(L) per operation",
+  "space_complexity": "O(total characters)",
+  "problems": [
+    {
+      "id": "lc_208",
+      "lc_number": 208,
+      "title": "Implement Trie (Prefix Tree)",
+      "difficulty": "Medium",
+      "statement": "Implement Trie with insert(word), search(word) -> bool, and startsWith(prefix) -> bool.",
+      "examples": [
+        {
+          "input": "insert('apple'), search('apple'), search('app'), startsWith('app')",
+          "output": "[null, true, false, true]",
+          "explanation": "'app' is a prefix, not yet inserted."
+        }
+      ],
+      "constraints": [
+        "Lowercase English letters only."
+      ],
+      "hints": [
+        "Use nested dictionaries with '$' marking word endings.",
+        "search checks '$' in final node; startsWith only checks the path exists."
+      ],
+      "starter_code": "class Trie:\n    def __init__(self):\n        pass\n\n    def insert(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n\n    def startsWith(self, prefix: str) -> bool:\n        pass\n",
+      "expected_time": "O(L)",
+      "expected_space": "O(total chars)",
+      "mode": "class",
+      "entry_point": "Trie",
+      "arg_types": [],
+      "return_type": "value",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "ops": [
+            "Trie",
+            "insert",
+            "search",
+            "search",
+            "startsWith",
+            "insert",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "apple"
+            ],
+            [
+              "apple"
+            ],
+            [
+              "app"
+            ],
+            [
+              "app"
+            ],
+            [
+              "app"
+            ],
+            [
+              "app"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true,
+            false,
+            true,
+            null,
+            true
+          ]
+        },
+        {
+          "sample": true,
+          "ops": [
+            "Trie",
+            "search",
+            "startsWith"
+          ],
+          "args": [
+            [],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ]
+          ],
+          "expected": [
+            null,
+            false,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "search",
+            "startsWith"
+          ],
+          "args": [
+            [],
+            [
+              "hello"
+            ],
+            [
+              "hell"
+            ],
+            [
+              "hell"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            false,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "insert",
+            "search",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "cat"
+            ],
+            [
+              "car"
+            ],
+            [
+              "cat"
+            ],
+            [
+              "cab"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            true,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "startsWith",
+            "startsWith"
+          ],
+          "args": [
+            [],
+            [
+              "nerpy"
+            ],
+            [
+              "ner"
+            ],
+            [
+              "nep"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "search",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "aa"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "startsWith"
+          ],
+          "args": [
+            [],
+            [
+              "python"
+            ],
+            [
+              ""
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "insert",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "bat"
+            ],
+            [
+              "bath"
+            ],
+            [
+              "bat"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "dog"
+            ],
+            [
+              "doge"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "Trie",
+            "insert",
+            "insert",
+            "startsWith",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "foo"
+            ],
+            [
+              "foobar"
+            ],
+            [
+              "foob"
+            ],
+            [
+              "fooba"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            true,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_648",
+      "lc_number": 648,
+      "title": "Replace Words",
+      "difficulty": "Medium",
+      "statement": "Given a list of root words and a space-separated sentence, replace every word in the sentence with the shortest root from the dictionary that is its prefix.",
+      "examples": [
+        {
+          "input": "dictionary=['cat','bat','rat'], sentence='the cattle was rattled by the battery'",
+          "output": "'the cat was rat by the bat'",
+          "explanation": "Shortest matching prefix wins."
+        }
+      ],
+      "constraints": [
+        "1 <= len(dictionary) <= 1,000"
+      ],
+      "hints": [
+        "Insert all roots into a Trie.",
+        "Walk each sentence word character by character and stop at the FIRST end-of-word marker."
+      ],
+      "starter_code": "def replace_words(dictionary: list[str], sentence: str) -> str:\n    pass\n",
+      "expected_time": "O(total chars)",
+      "expected_space": "O(dict chars)",
+      "mode": "function",
+      "entry_point": "replace_words",
+      "arg_types": [
+        "list",
+        "str"
+      ],
+      "return_type": "str",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              "cat",
+              "bat",
+              "rat"
+            ],
+            "the cattle was rattled by the battery"
+          ],
+          "expected": "the cat was rat by the bat"
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            "aadsfasf absbs bbab cadsfafs"
+          ],
+          "expected": "a a b c"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "aa",
+              "aaa"
+            ],
+            "aa aaaa aaa"
+          ],
+          "expected": "a a a"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "cat",
+              "cater"
+            ],
+            "caterpillar"
+          ],
+          "expected": "cat"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "xyz"
+            ],
+            "hello world"
+          ],
+          "expected": "hello world"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "pro",
+              "gram"
+            ],
+            "program grammar"
+          ],
+          "expected": "pro gram"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "do"
+            ],
+            "dog doing done"
+          ],
+          "expected": "do do do"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "e"
+            ],
+            "every single elephant"
+          ],
+          "expected": "e single e"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "ab",
+              "abc"
+            ],
+            "abcdef"
+          ],
+          "expected": "ab"
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "sun"
+            ],
+            "sunny Sunday sunset"
+          ],
+          "expected": "sun Sunday sun"
+        }
+      ]
+    },
+    {
+      "id": "lc_1268",
+      "lc_number": 1268,
+      "title": "Search Suggestions System",
+      "difficulty": "Medium",
+      "statement": "As each character of `search_word` is typed, return up to 3 lexicographically smallest product names sharing the typed prefix so far.",
+      "examples": [
+        {
+          "input": "products=['mobile','mouse','moneypot','monitor','mousepad'], search_word='mouse'",
+          "output": "5 suggestion lists",
+          "explanation": "Sorted matches limited to 3."
+        }
+      ],
+      "constraints": [
+        "1 <= len(products) <= 1,000"
+      ],
+      "hints": [
+        "Sort products lexicographically.",
+        "Use bisect_left (or a Trie) for each prefix and take up to 3 matching items."
+      ],
+      "starter_code": "def suggested_products(products: list[str], search_word: str) -> list[list[str]]:\n    pass\n",
+      "expected_time": "O(n log n + L log n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "suggested_products",
+      "arg_types": [
+        "list",
+        "str"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              "mobile",
+              "mouse",
+              "moneypot",
+              "monitor",
+              "mousepad"
+            ],
+            "mouse"
+          ],
+          "expected": [
+            [
+              "mobile",
+              "moneypot",
+              "monitor"
+            ],
+            [
+              "mobile",
+              "moneypot",
+              "monitor"
+            ],
+            [
+              "mouse",
+              "mousepad"
+            ],
+            [
+              "mouse",
+              "mousepad"
+            ],
+            [
+              "mouse",
+              "mousepad"
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              "havana"
+            ],
+            "havana"
+          ],
+          "expected": [
+            [
+              "havana"
+            ],
+            [
+              "havana"
+            ],
+            [
+              "havana"
+            ],
+            [
+              "havana"
+            ],
+            [
+              "havana"
+            ],
+            [
+              "havana"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "havana"
+            ],
+            "tatiana"
+          ],
+          "expected": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "bags",
+              "baggage",
+              "banner",
+              "box",
+              "cloths"
+            ],
+            "bags"
+          ],
+          "expected": [
+            [
+              "baggage",
+              "bags",
+              "banner"
+            ],
+            [
+              "baggage",
+              "bags",
+              "banner"
+            ],
+            [
+              "baggage",
+              "bags"
+            ],
+            [
+              "bags"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            "a"
+          ],
+          "expected": [
+            [
+              "a"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "app",
+              "apple",
+              "apply",
+              "apt"
+            ],
+            "ap"
+          ],
+          "expected": [
+            [
+              "app",
+              "apple",
+              "apply"
+            ],
+            [
+              "app",
+              "apple",
+              "apply"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "code",
+              "coding",
+              "coder",
+              "coders"
+            ],
+            "code"
+          ],
+          "expected": [
+            [
+              "code",
+              "coder",
+              "coders"
+            ],
+            [
+              "code",
+              "coder",
+              "coders"
+            ],
+            [
+              "code",
+              "coder",
+              "coders"
+            ],
+            [
+              "code",
+              "coder",
+              "coders"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "x",
+              "y"
+            ],
+            "z"
+          ],
+          "expected": [
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "cat",
+              "car",
+              "cab",
+              "cap"
+            ],
+            "ca"
+          ],
+          "expected": [
+            [
+              "cab",
+              "cap",
+              "car"
+            ],
+            [
+              "cab",
+              "cap",
+              "car"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "one"
+            ],
+            "o"
+          ],
+          "expected": [
+            [
+              "one"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_211",
+      "lc_number": 211,
+      "title": "Design Add and Search Words Data Structure",
+      "difficulty": "Medium",
+      "statement": "Design WordDictionary with addWord(word) and search(word). In search, '.' matches any single lowercase letter.",
+      "examples": [
+        {
+          "input": "addWord('bad'), addWord('dad'), search('.ad'), search('b..')",
+          "output": "[null,null,true,true]",
+          "explanation": "'.' acts as a single-char wildcard."
+        }
+      ],
+      "constraints": [
+        "Lowercase letters and '.' in search."
+      ],
+      "hints": [
+        "Insert words into a Trie.",
+        "When search encounters '.', DFS across all child branches (except '$')."
+      ],
+      "starter_code": "class WordDictionary:\n    def __init__(self):\n        pass\n\n    def addWord(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n",
+      "expected_time": "O(L) exact, branching on '.'",
+      "expected_space": "O(total chars)",
+      "mode": "class",
+      "entry_point": "WordDictionary",
+      "arg_types": [],
+      "return_type": "value",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "addWord",
+            "addWord",
+            "search",
+            "search",
+            "search",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "bad"
+            ],
+            [
+              "dad"
+            ],
+            [
+              "mad"
+            ],
+            [
+              "pad"
+            ],
+            [
+              "bad"
+            ],
+            [
+              ".ad"
+            ],
+            [
+              "b.."
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            null,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "sample": true,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "a"
+            ],
+            [
+              "a"
+            ],
+            [
+              "."
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "abc"
+            ],
+            [
+              "..."
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "abc"
+            ],
+            [
+              ".."
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "abc"
+            ],
+            [
+              "a.c"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "addWord",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "at"
+            ],
+            [
+              "and"
+            ],
+            [
+              ".at"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "a"
+            ]
+          ],
+          "expected": [
+            null,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "dog"
+            ],
+            [
+              "d.g"
+            ],
+            [
+              "d.d"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true,
+            false
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "hello"
+            ],
+            [
+              "h...o"
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "WordDictionary",
+            "addWord",
+            "search"
+          ],
+          "args": [
+            [],
+            [
+              "ab"
+            ],
+            [
+              ".."
+            ]
+          ],
+          "expected": [
+            null,
+            null,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_212",
+      "lc_number": 212,
+      "title": "Word Search II",
+      "difficulty": "Hard",
+      "statement": "Given a 2D letter board and a list of dictionary words, return all words from the list that can be formed by following orthogonally adjacent cells without reusing a cell within one word (any order).",
+      "examples": [
+        {
+          "input": "board=[['o','a','a','n'],['e','t','a','e'],['i','h','k','r'],['i','f','l','v']], words=['oath','pea','eat','rain']",
+          "output": "['eat','oath']",
+          "explanation": "Both words exist on the board."
+        }
+      ],
+      "constraints": [
+        "1 <= R, C <= 12"
+      ],
+      "hints": [
+        "Build a Trie of all target words so you can search all of them simultaneously in one DFS pass.",
+        "Pop found words from the Trie to avoid duplicates and prune empty branches."
+      ],
+      "starter_code": "def find_words(board: list[list[str]], words: list[str]) -> list[str]:\n    pass\n",
+      "expected_time": "O(R*C*4*3^(L-1))",
+      "expected_space": "O(total dict chars)",
+      "mode": "function",
+      "entry_point": "find_words",
+      "arg_types": [
+        "list",
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "o",
+                "a",
+                "a",
+                "n"
+              ],
+              [
+                "e",
+                "t",
+                "a",
+                "e"
+              ],
+              [
+                "i",
+                "h",
+                "k",
+                "r"
+              ],
+              [
+                "i",
+                "f",
+                "l",
+                "v"
+              ]
+            ],
+            [
+              "oath",
+              "pea",
+              "eat",
+              "rain"
+            ]
+          ],
+          "expected": [
+            "oath",
+            "eat"
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            [
+              "abcb"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a"
+              ]
+            ],
+            [
+              "a"
+            ]
+          ],
+          "expected": [
+            "a"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a"
+              ]
+            ],
+            [
+              "b"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            [
+              "ab",
+              "ac",
+              "bd",
+              "cd",
+              "abcd"
+            ]
+          ],
+          "expected": [
+            "ac",
+            "ab",
+            "bd",
+            "cd"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "a"
+              ]
+            ],
+            [
+              "aaa"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "a"
+              ]
+            ],
+            [
+              "aa",
+              "a"
+            ]
+          ],
+          "expected": [
+            "a",
+            "aa"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "c",
+                "a",
+                "t"
+              ]
+            ],
+            [
+              "cat",
+              "at",
+              "tac",
+              "dog"
+            ]
+          ],
+          "expected": [
+            "cat",
+            "at",
+            "tac"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "d"
+              ],
+              [
+                "o"
+              ],
+              [
+                "g"
+              ]
+            ],
+            [
+              "dog",
+              "god",
+              "do",
+              "go"
+            ]
+          ],
+          "expected": [
+            "do",
+            "dog",
+            "go",
+            "god"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "b",
+                "c"
+              ],
+              [
+                "d",
+                "e",
+                "f"
+              ]
+            ],
+            [
+              "abe",
+              "def",
+              "xyz"
+            ]
+          ],
+          "expected": [
+            "abe",
+            "def"
+          ]
+        }
+      ]
+    }
+  ]
+}

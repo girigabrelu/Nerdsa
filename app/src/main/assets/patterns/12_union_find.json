@@ -1,0 +1,1413 @@
+{
+  "id": "union_find",
+  "number": 12,
+  "name": "Union Find",
+  "category": "Tree & Graph",
+  "idea": "Represent each connected component as a disjoint-set tree. `find(x)` returns the component root with path compression; `union(a, b)` merges two components in near-O(1) amortized time.",
+  "when_to_use": [
+    "Counting connected components / provinces / groups.",
+    "Detecting the first edge that creates a cycle.",
+    "Merging equivalent items (accounts, stones sharing row/col)."
+  ],
+  "template": "parent = list(range(n))\ndef find(x):\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\ndef union(a, b):\n    ra, rb = find(a), find(b)\n    if ra == rb: return False\n    parent[ra] = rb; return True",
+  "dry_run": "Edges [[1,2],[1,3],[2,3]]: union(1,2) ok, union(1,3) ok, union(2,3) -> same root -> redundant edge [2,3].",
+  "time_complexity": "O(n * α(n))",
+  "space_complexity": "O(n)",
+  "problems": [
+    {
+      "id": "lc_547",
+      "lc_number": 547,
+      "title": "Number of Provinces",
+      "difficulty": "Medium",
+      "statement": "Given an n x n adjacency matrix `is_connected` where 1 indicates two cities are directly connected, count the total number of connected groups (provinces).",
+      "examples": [
+        {
+          "input": "is_connected = [[1,1,0],[1,1,0],[0,0,1]]",
+          "output": "2",
+          "explanation": "Cities {0,1} form one province, {2} another."
+        }
+      ],
+      "constraints": [
+        "1 <= n <= 200"
+      ],
+      "hints": [
+        "Start with n separate components.",
+        "For each pair (i, j) with is_connected[i][j] == 1, decrement count whenever union(i, j) succeeds."
+      ],
+      "starter_code": "def find_circle_num(is_connected: list[list[int]]) -> int:\n    pass\n",
+      "expected_time": "O(n^2 * α(n))",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "find_circle_num",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_684",
+      "lc_number": 684,
+      "title": "Redundant Connection",
+      "difficulty": "Medium",
+      "statement": "A tree of n nodes (1..n) had one extra edge added. Given the list of edges in order, return the edge that creates the cycle (if multiple apply, the last one in input).",
+      "examples": [
+        {
+          "input": "edges = [[1,2],[1,3],[2,3]]",
+          "output": "[2,3]",
+          "explanation": "2 and 3 are already connected when [2,3] arrives."
+        }
+      ],
+      "constraints": [
+        "3 <= n <= 1,000"
+      ],
+      "hints": [
+        "Process edges one by one with Union Find.",
+        "The first edge whose endpoints already share a root closes the cycle."
+      ],
+      "starter_code": "def find_redundant_connection(edges: list[list[int]]) -> list[int]:\n    pass\n",
+      "expected_time": "O(n * α(n))",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "find_redundant_connection",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                1,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            4
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                1,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            5
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            4
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                5
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            2,
+            4
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_1319",
+      "lc_number": 1319,
+      "title": "Number of Operations to Make Network Connected",
+      "difficulty": "Medium",
+      "statement": "Given n computers and existing cables, you may move any redundant cable to connect two disconnected computers. Return the minimum moves to connect all computers, or -1 if impossible.",
+      "examples": [
+        {
+          "input": "n = 4, connections = [[0,1],[0,2],[1,2]]",
+          "output": "1",
+          "explanation": "Move one cable to attach computer 3."
+        }
+      ],
+      "constraints": [
+        "1 <= n <= 100,000"
+      ],
+      "hints": [
+        "Connecting n nodes requires at least n - 1 cables total.",
+        "Otherwise, count connected components `c` with Union Find.",
+        "Answer is simply c - 1."
+      ],
+      "starter_code": "def make_connected(n: int, connections: list[list[int]]) -> int:\n    pass\n",
+      "expected_time": "O(n + E * α(n))",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "make_connected",
+      "arg_types": [
+        "int",
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": true,
+          "args": [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "sample": false,
+          "args": [
+            1,
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            2,
+            []
+          ],
+          "expected": -1
+        },
+        {
+          "sample": false,
+          "args": [
+            2,
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "lc_947",
+      "lc_number": 947,
+      "title": "Most Stones Removed with Same Row or Column",
+      "difficulty": "Medium",
+      "statement": "Each stone sits at integer coordinates (r, c). You can remove a stone if another remaining stone shares its row or column. Return the maximum number of stones that can be removed.",
+      "examples": [
+        {
+          "input": "stones = [[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]",
+          "output": "5",
+          "explanation": "All 6 stones are in one component, leaving 1."
+        }
+      ],
+      "constraints": [
+        "1 <= len(stones) <= 1,000"
+      ],
+      "hints": [
+        "Each connected component can be reduced to exactly 1 stone.",
+        "Union row r with column ~c (bitwise NOT keeps row/col IDs disjoint).",
+        "Answer is len(stones) - number_of_components."
+      ],
+      "starter_code": "def remove_stones(stones: list[list[int]]) -> int:\n    pass\n",
+      "expected_time": "O(n * α(n))",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "remove_stones",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                3
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ]
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_721",
+      "lc_number": 721,
+      "title": "Accounts Merge",
+      "difficulty": "Medium",
+      "statement": "Each account is [name, email1, email2, ...]. Merge two accounts if they share at least one email address. Return the merged accounts, each with the name first followed by sorted unique emails (account order does not matter).",
+      "examples": [
+        {
+          "input": "accounts = [['John','a','b'],['John','b','c'],['Mary','m']]",
+          "output": "[['John','a','b','c'],['Mary','m']]",
+          "explanation": "John's two accounts share email 'b'."
+        }
+      ],
+      "constraints": [
+        "1 <= len(accounts) <= 1,000"
+      ],
+      "hints": [
+        "Union every email in an account with the first email of that account.",
+        "Map each email to its owner name.",
+        "Group emails by find(email) and sort each group."
+      ],
+      "starter_code": "def accounts_merge(accounts: list[list[str]]) -> list[list[str]]:\n    pass\n",
+      "expected_time": "O(E log E)",
+      "expected_space": "O(E)",
+      "mode": "function",
+      "entry_point": "accounts_merge",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted_groups",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "John",
+                "a@m",
+                "b@m"
+              ],
+              [
+                "John",
+                "b@m",
+                "c@m"
+              ],
+              [
+                "Mary",
+                "m@m"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "John",
+              "a@m",
+              "b@m",
+              "c@m"
+            ],
+            [
+              "Mary",
+              "m@m"
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "Alice",
+                "a1@x"
+              ],
+              [
+                "Alice",
+                "a2@x"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "Alice",
+              "a1@x"
+            ],
+            [
+              "Alice",
+              "a2@x"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "Bob",
+                "b1@x"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "Bob",
+              "b1@x"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "G",
+                "e1",
+                "e2"
+              ],
+              [
+                "G",
+                "e3",
+                "e4"
+              ],
+              [
+                "G",
+                "e2",
+                "e3"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "G",
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "A",
+                "x@m"
+              ],
+              [
+                "B",
+                "y@m"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              "x@m"
+            ],
+            [
+              "B",
+              "y@m"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "A",
+                "1",
+                "2"
+              ],
+              [
+                "A",
+                "2",
+                "1"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "A",
+              "1",
+              "2"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "Z",
+                "c",
+                "a",
+                "b"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "Z",
+              "a",
+              "b",
+              "c"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "M",
+                "1",
+                "2"
+              ],
+              [
+                "M",
+                "3",
+                "4"
+              ],
+              [
+                "M",
+                "5",
+                "6"
+              ],
+              [
+                "M",
+                "2",
+                "4"
+              ],
+              [
+                "M",
+                "4",
+                "6"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "M",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "P",
+                "p1"
+              ],
+              [
+                "P",
+                "p2",
+                "p1"
+              ],
+              [
+                "Q",
+                "q1"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "P",
+              "p1",
+              "p2"
+            ],
+            [
+              "Q",
+              "q1"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "K",
+                "a",
+                "b"
+              ],
+              [
+                "K",
+                "c",
+                "d"
+              ],
+              [
+                "K",
+                "b",
+                "c"
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "K",
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

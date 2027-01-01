@@ -1,0 +1,206 @@
+{
+  "id": "two_pointers",
+  "number": 1,
+  "name": "Two Pointers",
+  "category": "Array",
+  "idea": "Place two index pointers on a sequence (usually at opposite ends, moving inward) and advance the pointer that cannot possibly lead to a better answer. This converts nested O(n^2) pair scans into a single O(n) pass with O(1) extra space.",
+  "when_to_use": [
+    "The array or string is already sorted (or can be sorted first).",
+    "You need a pair or triplet that hits a target sum.",
+    "You compare elements from both ends: palindromes, reversals, or squeezing a window."
+  ],
+  "template": "l, r = 0, len(a) - 1\nwhile l < r:\n    s = a[l] + a[r]\n    if s == target:\n        return [l, r]\n    if s < target:\n        l += 1  # need a bigger sum\n    else:\n        r -= 1  # need a smaller sum",
+  "dry_run": "Sorted array [2, 7, 11, 15], target = 9.\n1. l=0 (2), r=3 (15) -> sum 17 > 9 -> move r left.\n2. l=0 (2), r=2 (11) -> sum 13 > 9 -> move r left.\n3. l=0 (2), r=1 (7)  -> sum 9 == 9 -> found [0, 1]!",
+  "time_complexity": "O(n) (or O(n log n) if sorting)",
+  "space_complexity": "O(1) extra",
+  "problems": [
+    {
+      "id": "lc_125",
+      "lc_number": 125,
+      "title": "Valid Palindrome",
+      "difficulty": "Easy",
+      "statement": "Given a text string s, decide whether it reads the same forwards and backwards once you ignore letter case and skip every character that is not a letter or digit.",
+      "examples": [
+        {"input": "s = \"A man, a plan, a canal: Panama\"", "output": "true", "explanation": "Filtering and lowercasing gives \"amanaplanacanalpanama\"."},
+        {"input": "s = \"race a car\"", "output": "false", "explanation": "\"raceacar\" does not match its reverse."}
+      ],
+      "constraints": ["1 <= len(s) <= 200,000", "Printable ASCII characters only."],
+      "hints": [
+        "Place one pointer at the start (l = 0) and one at the end (r = len(s) - 1).",
+        "Skip non-alphanumeric characters using ch.isalnum() before comparing.",
+        "Compare s[l].lower() with s[r].lower(); return False on the first mismatch."
+      ],
+      "starter_code": "def is_palindrome(s: str) -> bool:\n    # Write your Two Pointers solution here\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "is_palindrome",
+      "arg_types": ["str"],
+      "return_type": "bool",
+      "compare_mode": "exact",
+      "tests": [
+        {"sample": true, "args": ["A man, a plan, a canal: Panama"], "expected": true},
+        {"sample": true, "args": ["race a car"], "expected": false},
+        {"sample": false, "args": [" "], "expected": true},
+        {"sample": false, "args": [""], "expected": true},
+        {"sample": false, "args": ["a"], "expected": true},
+        {"sample": false, "args": ["ab"], "expected": false},
+        {"sample": false, "args": ["0P"], "expected": false},
+        {"sample": false, "args": ["12321"], "expected": true},
+        {"sample": false, "args": ["No 'x' in Nixon"], "expected": true},
+        {"sample": false, "args": ["!!!@@@###"], "expected": true},
+        {"sample": false, "args": ["a1b2b1a"], "expected": true},
+        {"sample": false, "args": ["a1b2c1a"], "expected": false}
+      ]
+    },
+    {
+      "id": "lc_167",
+      "lc_number": 167,
+      "title": "Two Sum II - Input Array Is Sorted",
+      "difficulty": "Medium",
+      "statement": "You are given a sorted (non-decreasing) integer list numbers and a target value. Find the two distinct elements whose sum equals target and return their 1-based positions as [i, j] with i < j. Exactly one solution exists.",
+      "examples": [
+        {"input": "numbers = [2, 7, 11, 15], target = 9", "output": "[1, 2]", "explanation": "2 + 7 = 9, at 1-based indices 1 and 2."},
+        {"input": "numbers = [2, 3, 4], target = 6", "output": "[1, 3]", "explanation": "2 + 4 = 6."}
+      ],
+      "constraints": ["2 <= len(numbers) <= 30,000", "Sorted in non-decreasing order", "Exactly one valid pair exists."],
+      "hints": [
+        "Start with l = 0 and r = len(numbers) - 1.",
+        "If numbers[l] + numbers[r] is smaller than target, moving l right increases the sum.",
+        "Remember to return 1-based indices: [l + 1, r + 1]."
+      ],
+      "starter_code": "def two_sum_sorted(numbers: list[int], target: int) -> list[int]:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "two_sum_sorted",
+      "arg_types": ["list", "int"],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {"sample": true, "args": [[2, 7, 11, 15], 9], "expected": [1, 2]},
+        {"sample": true, "args": [[2, 3, 4], 6], "expected": [1, 3]},
+        {"sample": false, "args": [[-1, 0], -1], "expected": [1, 2]},
+        {"sample": false, "args": [[1, 2, 3, 4, 5], 9], "expected": [4, 5]},
+        {"sample": false, "args": [[-10, -3, 0, 5, 9], -13], "expected": [1, 2]},
+        {"sample": false, "args": [[-5, -2, 0, 2, 6], 0], "expected": [2, 4]},
+        {"sample": false, "args": [[3, 3], 6], "expected": [1, 2]},
+        {"sample": false, "args": [[1, 3, 5, 7, 9, 11], 12], "expected": [1, 6]},
+        {"sample": false, "args": [[-100, -50, 0, 50, 100], 50], "expected": [2, 5]},
+        {"sample": false, "args": [[0, 0, 3, 4], 0], "expected": [1, 2]}
+      ]
+    },
+    {
+      "id": "lc_15",
+      "lc_number": 15,
+      "title": "3Sum",
+      "difficulty": "Medium",
+      "statement": "Given an integer list nums, return every unique triplet [a, b, c] from three different indices such that a + b + c == 0. Triplets may be returned in any order and values inside each triplet in any order, without duplicates.",
+      "examples": [
+        {"input": "nums = [-1, 0, 1, 2, -1, -4]", "output": "[[-1, -1, 2], [-1, 0, 1]]", "explanation": "Only these two distinct value triplets sum to zero."},
+        {"input": "nums = [0, 1, 1]", "output": "[]", "explanation": "No triplet sums to zero."}
+      ],
+      "constraints": ["3 <= len(nums) <= 3,000", "-10^5 <= nums[i] <= 10^5"],
+      "hints": [
+        "Sort nums first so you can use Two Pointers and skip duplicates easily.",
+        "Fix one index i, then search the suffix [i+1, n-1] for pairs summing to -nums[i].",
+        "Skip repeated values for i, l, and r so the output contains no duplicate triplets."
+      ],
+      "starter_code": "def three_sum(nums: list[int]) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(n^2)",
+      "expected_space": "O(1) extra (excluding output)",
+      "mode": "function",
+      "entry_point": "three_sum",
+      "arg_types": ["list"],
+      "return_type": "list",
+      "compare_mode": "sorted_groups",
+      "tests": [
+        {"sample": true, "args": [[-1, 0, 1, 2, -1, -4]], "expected": [[-1, -1, 2], [-1, 0, 1]]},
+        {"sample": true, "args": [[0, 1, 1]], "expected": []},
+        {"sample": false, "args": [[0, 0, 0]], "expected": [[0, 0, 0]]},
+        {"sample": false, "args": [[0, 0, 0, 0]], "expected": [[0, 0, 0]]},
+        {"sample": false, "args": [[-2, 0, 1, 1, 2]], "expected": [[-2, 0, 2], [-2, 1, 1]]},
+        {"sample": false, "args": [[1, 2, 3, 4]], "expected": []},
+        {"sample": false, "args": [[-5, -2, -1, 0, 1, 2, 3]], "expected": [[-5, 2, 3], [-2, -1, 3], [-2, 0, 2], [-1, 0, 1]]},
+        {"sample": false, "args": [[-1, -1, -1, 2, 2]], "expected": [[-1, -1, 2]]},
+        {"sample": false, "args": [[3, -2, 1, 0]], "expected": []},
+        {"sample": false, "args": [[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6]], "expected": [[-4, -2, 6], [-4, 0, 4], [-4, 1, 3], [-4, 2, 2], [-2, -2, 4], [-2, 0, 2]]}
+      ]
+    },
+    {
+      "id": "lc_11",
+      "lc_number": 11,
+      "title": "Container With Most Water",
+      "difficulty": "Medium",
+      "statement": "You have vertical lines along the x-axis where line i has height height[i]. Pick two lines that together with the x-axis form a container holding the most water, and return that maximum area.",
+      "examples": [
+        {"input": "height = [1, 8, 6, 2, 5, 4, 8, 3, 7]", "output": "49", "explanation": "Lines at index 1 (8) and 8 (7) give area min(8, 7) * (8 - 1) = 49."},
+        {"input": "height = [1, 1]", "output": "1", "explanation": "Only one pair exists with width 1 and height 1."}
+      ],
+      "constraints": ["2 <= len(height) <= 100,000", "0 <= height[i] <= 10,000"],
+      "hints": [
+        "Start pointers at the widest possible container: l = 0, r = len(height) - 1.",
+        "The water height is limited by min(height[l], height[r]).",
+        "Moving the taller wall inward can never improve the area; always move the shorter wall."
+      ],
+      "starter_code": "def max_area(height: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "max_area",
+      "arg_types": ["list"],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {"sample": true, "args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expected": 49},
+        {"sample": true, "args": [[1, 1]], "expected": 1},
+        {"sample": false, "args": [[4, 3, 2, 1, 4]], "expected": 16},
+        {"sample": false, "args": [[1, 2, 1]], "expected": 2},
+        {"sample": false, "args": [[0, 0]], "expected": 0},
+        {"sample": false, "args": [[0, 100]], "expected": 0},
+        {"sample": false, "args": [[1, 2, 3, 4, 5]], "expected": 6},
+        {"sample": false, "args": [[5, 4, 3, 2, 1]], "expected": 6},
+        {"sample": false, "args": [[2, 3, 4, 5, 18, 17, 6]], "expected": 17},
+        {"sample": false, "args": [[10, 1, 1, 1, 1, 1, 10]], "expected": 60}
+      ]
+    },
+    {
+      "id": "lc_42",
+      "lc_number": 42,
+      "title": "Trapping Rain Water",
+      "difficulty": "Hard",
+      "statement": "Given non-negative integers representing an elevation map where every bar has width 1, compute the total amount of rainwater trapped between bars after rain.",
+      "examples": [
+        {"input": "height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]", "output": "6", "explanation": "Valleys collect 1 + 1 + 2 + 1 + 1 = 6 units of water."},
+        {"input": "height = [4, 2, 0, 3, 2, 5]", "output": "9", "explanation": "Water trapped between the outer walls totals 9."}
+      ],
+      "constraints": ["1 <= len(height) <= 20,000", "0 <= height[i] <= 100,000"],
+      "hints": [
+        "Water above bar i equals min(max_left, max_right) - height[i].",
+        "Keep l, r at both ends along with running left_max and right_max.",
+        "Always process the side with the smaller current height because its opposite max is at least as tall."
+      ],
+      "starter_code": "def trap(height: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "trap",
+      "arg_types": ["list"],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {"sample": true, "args": [[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]], "expected": 6},
+        {"sample": true, "args": [[4, 2, 0, 3, 2, 5]], "expected": 9},
+        {"sample": false, "args": [[]], "expected": 0},
+        {"sample": false, "args": [[5]], "expected": 0},
+        {"sample": false, "args": [[5, 4]], "expected": 0},
+        {"sample": false, "args": [[1, 2, 3, 4, 5]], "expected": 0},
+        {"sample": false, "args": [[5, 4, 3, 2, 1]], "expected": 0},
+        {"sample": false, "args": [[3, 0, 3]], "expected": 3},
+        {"sample": false, "args": [[3, 0, 2, 0, 4]], "expected": 7},
+        {"sample": false, "args": [[2, 2, 2, 2]], "expected": 0},
+        {"sample": false, "args": [[5, 2, 1, 2, 1, 5]], "expected": 14}
+      ]
+    }
+  ]
+}

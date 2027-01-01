@@ -1,0 +1,1257 @@
+{
+  "id": "topological_sort",
+  "number": 11,
+  "name": "Topological Sort",
+  "category": "Tree & Graph",
+  "idea": "Order nodes in a directed graph so every prerequisite comes before its dependents (Kahn's algorithm). Repeatedly pop in-degree-0 nodes and decrement their neighbors' in-degrees. If fewer than n nodes are processed, a cycle exists.",
+  "when_to_use": [
+    "Prerequisites, build orders, or task dependencies.",
+    "'Can all courses be finished?'",
+    "Cycle detection in a directed graph."
+  ],
+  "template": "indeg = [0] * n\nfor u, v in edges:\n    g[u].append(v); indeg[v] += 1\nq, order = deque(i for i in range(n) if indeg[i] == 0), []\nwhile q:\n    u = q.popleft(); order.append(u)\n    for v in g[u]:\n        indeg[v] -= 1\n        if indeg[v] == 0: q.append(v)\nok = len(order) == n",
+  "dry_run": "2 courses, prereq [1,0] (take 0 before 1).\nindeg=[0,1] -> pop 0, indeg[1] becomes 0 -> pop 1 -> order [0,1].",
+  "time_complexity": "O(V + E)",
+  "space_complexity": "O(V + E)",
+  "problems": [
+    {
+      "id": "lc_207",
+      "lc_number": 207,
+      "title": "Course Schedule",
+      "difficulty": "Medium",
+      "statement": "There are num_courses labeled 0..n-1 and pairs [a, b] meaning you must finish b before taking a. Return True if it is possible to finish all courses.",
+      "examples": [
+        {
+          "input": "num_courses = 2, prerequisites = [[1,0]]",
+          "output": "true",
+          "explanation": "Take 0 then 1."
+        },
+        {
+          "input": "num_courses = 2, prerequisites = [[1,0],[0,1]]",
+          "output": "false",
+          "explanation": "Cycle between 0 and 1."
+        }
+      ],
+      "constraints": [
+        "1 <= num_courses <= 2,000"
+      ],
+      "hints": [
+        "Build directed edges b -> a and count in-degrees.",
+        "Start BFS queue with every node of in-degree 0.",
+        "Return taken == num_courses."
+      ],
+      "starter_code": "def can_finish(num_courses: int, prerequisites: list[list[int]]) -> bool:\n    pass\n",
+      "expected_time": "O(V + E)",
+      "expected_space": "O(V + E)",
+      "mode": "function",
+      "entry_point": "can_finish",
+      "arg_types": [
+        "int",
+        "list"
+      ],
+      "return_type": "bool",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            2,
+            [
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "sample": true,
+          "args": [
+            2,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            1,
+            []
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            []
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            4,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            2,
+            [
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "lc_210",
+      "lc_number": 210,
+      "title": "Course Schedule II",
+      "difficulty": "Medium",
+      "statement": "Given num_courses and prerequisite pairs [a, b] (take b before a), return ANY valid ordering to finish all courses, or [] if impossible.",
+      "examples": [
+        {
+          "input": "num_courses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]",
+          "output": "[0,1,2,3]",
+          "explanation": "Multiple valid orders exist; any valid topo order is accepted."
+        }
+      ],
+      "constraints": [
+        "1 <= num_courses <= 2,000"
+      ],
+      "hints": [
+        "Same Kahn's algorithm as Course Schedule.",
+        "Collect popped nodes into an `order` list.",
+        "Return order if len(order) == num_courses else []."
+      ],
+      "starter_code": "def find_order(num_courses: int, prerequisites: list[list[int]]) -> list[int]:\n    pass\n",
+      "expected_time": "O(V + E)",
+      "expected_space": "O(V + E)",
+      "mode": "function",
+      "entry_point": "find_order",
+      "arg_types": [
+        "int",
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "course_order",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            4,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            2,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            1,
+            []
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            2,
+            [
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            2,
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            []
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "lc_802",
+      "lc_number": 802,
+      "title": "Find Eventual Safe States",
+      "difficulty": "Medium",
+      "statement": "A directed graph node is safe if every path starting at it reaches a terminal node (no outgoing edges) without entering a cycle. Return all safe nodes in sorted order.",
+      "examples": [
+        {
+          "input": "graph = [[1,2],[2,3],[5],[0],[5],[],[]]",
+          "output": "[2,4,5,6]",
+          "explanation": "Nodes 5 and 6 are terminal; 2 and 4 only lead to them."
+        }
+      ],
+      "constraints": [
+        "1 <= len(graph) <= 10,000"
+      ],
+      "hints": [
+        "Reverse all edges and run Kahn's algorithm starting from nodes with out-degree 0.",
+        "Every node reached by the reverse peel is guaranteed safe.",
+        "Return the safe indices in ascending order."
+      ],
+      "starter_code": "def eventual_safe_nodes(graph: list[list[int]]) -> list[int]:\n    pass\n",
+      "expected_time": "O(V + E)",
+      "expected_space": "O(V + E)",
+      "mode": "function",
+      "entry_point": "eventual_safe_nodes",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                5
+              ],
+              [
+                0
+              ],
+              [
+                5
+              ],
+              [],
+              []
+            ]
+          ],
+          "expected": [
+            2,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                0,
+                4
+              ],
+              []
+            ]
+          ],
+          "expected": [
+            4
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              []
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              []
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [],
+              [
+                0
+              ],
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3
+              ],
+              [
+                3
+              ],
+              []
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                1
+              ],
+              []
+            ]
+          ],
+          "expected": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_2115",
+      "lc_number": 2115,
+      "title": "Find All Possible Recipes from Given Supplies",
+      "difficulty": "Medium",
+      "statement": "Given recipe names, the list of ingredients needed for each recipe, and initial supplies you already have in unlimited quantity, return all recipes you can create (recipes can depend on other recipes). Order does not matter.",
+      "examples": [
+        {
+          "input": "recipes=['bread'], ingredients=[['yeast','flour']], supplies=['yeast','flour','corn']",
+          "output": "['bread']",
+          "explanation": "All ingredients are available."
+        }
+      ],
+      "constraints": [
+        "1 <= len(recipes) <= 100"
+      ],
+      "hints": [
+        "Treat each missing ingredient as a dependency edge ingredient -> recipe.",
+        "Run Kahn's algorithm starting from recipes with in-degree 0.",
+        "When a recipe finishes, decrement in-degrees of recipes that need it."
+      ],
+      "starter_code": "def find_all_recipes(recipes: list[str], ingredients: list[list[str]], supplies: list[str]) -> list[str]:\n    pass\n",
+      "expected_time": "O(V + E)",
+      "expected_space": "O(V + E)",
+      "mode": "function",
+      "entry_point": "find_all_recipes",
+      "arg_types": [
+        "list",
+        "list",
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              "bread"
+            ],
+            [
+              [
+                "yeast",
+                "flour"
+              ]
+            ],
+            [
+              "yeast",
+              "flour",
+              "corn"
+            ]
+          ],
+          "expected": [
+            "bread"
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              "bread",
+              "sandwich"
+            ],
+            [
+              [
+                "yeast",
+                "flour"
+              ],
+              [
+                "bread",
+                "meat"
+              ]
+            ],
+            [
+              "yeast",
+              "flour",
+              "meat"
+            ]
+          ],
+          "expected": [
+            "bread",
+            "sandwich"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a"
+            ],
+            [
+              [
+                "b"
+              ]
+            ],
+            []
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              [
+                "b"
+              ],
+              [
+                "a"
+              ]
+            ],
+            []
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              [
+                "x"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b",
+                "y"
+              ]
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "expected": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              [
+                "x"
+              ],
+              [
+                "a"
+              ],
+              [
+                "b",
+                "z"
+              ]
+            ],
+            [
+              "x"
+            ]
+          ],
+          "expected": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "r1",
+              "r2"
+            ],
+            [
+              [
+                "s1"
+              ],
+              [
+                "s2"
+              ]
+            ],
+            [
+              "s1"
+            ]
+          ],
+          "expected": [
+            "r1"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "cake"
+            ],
+            [
+              [
+                "flour",
+                "sugar",
+                "egg"
+              ]
+            ],
+            [
+              "flour",
+              "sugar",
+              "egg",
+              "milk"
+            ]
+          ],
+          "expected": [
+            "cake"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              [
+                "b",
+                "c"
+              ],
+              [
+                "c"
+              ],
+              []
+            ],
+            []
+          ],
+          "expected": [
+            "c",
+            "b",
+            "a"
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              [
+                "x",
+                "y"
+              ],
+              [
+                "x",
+                "a"
+              ]
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "expected": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_310",
+      "lc_number": 310,
+      "title": "Minimum Height Trees",
+      "difficulty": "Medium",
+      "statement": "Given an undirected tree of n nodes labeled 0..n-1 and its edges, return all node labels that can serve as the root to achieve the minimum possible tree height (order does not matter).",
+      "examples": [
+        {
+          "input": "n = 4, edges = [[1,0],[1,2],[1,3]]",
+          "output": "[1]",
+          "explanation": "Rooting at 1 gives height 1."
+        }
+      ],
+      "constraints": [
+        "1 <= n <= 20,000"
+      ],
+      "hints": [
+        "A tree has at most 2 centroids (minimum height roots).",
+        "Iteratively peel off degree-1 leaf nodes layer by layer.",
+        "Stop when at most 2 nodes remain."
+      ],
+      "starter_code": "def find_min_height_trees(n: int, edges: list[list[int]]) -> list[int]:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "find_min_height_trees",
+      "arg_types": [
+        "int",
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "mht_roots",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            4,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            6,
+            [
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            3,
+            4
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            1,
+            []
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            2,
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            3,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            4,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            6,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            7,
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                4,
+                6
+              ]
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

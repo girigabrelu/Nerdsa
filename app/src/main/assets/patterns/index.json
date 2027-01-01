@@ -1,0 +1,162 @@
+[
+  {
+    "id": "two_pointers",
+    "number": 1,
+    "name": "Two Pointers",
+    "category": "Array",
+    "file": "01_two_pointers.json",
+    "problem_count": 5
+  },
+  {
+    "id": "sliding_window",
+    "number": 2,
+    "name": "Sliding Window",
+    "category": "Array",
+    "file": "02_sliding_window.json",
+    "problem_count": 5
+  },
+  {
+    "id": "prefix_sum",
+    "number": 3,
+    "name": "Prefix Sum",
+    "category": "Array",
+    "file": "03_prefix_sum.json",
+    "problem_count": 5
+  },
+  {
+    "id": "kadanes_algorithm",
+    "number": 4,
+    "name": "Kadane's Algorithm",
+    "category": "Array",
+    "file": "04_kadanes_algorithm.json",
+    "problem_count": 5
+  },
+  {
+    "id": "binary_search_answer",
+    "number": 5,
+    "name": "Binary Search on Answer",
+    "category": "Array",
+    "file": "05_binary_search_answer.json",
+    "problem_count": 5
+  },
+  {
+    "id": "fast_slow_pointers",
+    "number": 6,
+    "name": "Fast & Slow Pointers",
+    "category": "Pointers & Stack",
+    "file": "06_fast_slow_pointers.json",
+    "problem_count": 5
+  },
+  {
+    "id": "monotonic_stack",
+    "number": 7,
+    "name": "Monotonic Stack",
+    "category": "Pointers & Stack",
+    "file": "07_monotonic_stack.json",
+    "problem_count": 5
+  },
+  {
+    "id": "merge_intervals",
+    "number": 8,
+    "name": "Merge Intervals",
+    "category": "Pointers & Stack",
+    "file": "08_merge_intervals.json",
+    "problem_count": 5
+  },
+  {
+    "id": "bfs",
+    "number": 9,
+    "name": "BFS",
+    "category": "Tree & Graph",
+    "file": "09_bfs.json",
+    "problem_count": 5
+  },
+  {
+    "id": "dfs",
+    "number": 10,
+    "name": "DFS",
+    "category": "Tree & Graph",
+    "file": "10_dfs.json",
+    "problem_count": 5
+  },
+  {
+    "id": "topological_sort",
+    "number": 11,
+    "name": "Topological Sort",
+    "category": "Tree & Graph",
+    "file": "11_topological_sort.json",
+    "problem_count": 5
+  },
+  {
+    "id": "union_find",
+    "number": 12,
+    "name": "Union Find",
+    "category": "Tree & Graph",
+    "file": "12_union_find.json",
+    "problem_count": 5
+  },
+  {
+    "id": "dijkstra",
+    "number": 13,
+    "name": "Dijkstra",
+    "category": "Tree & Graph",
+    "file": "13_dijkstra.json",
+    "problem_count": 5
+  },
+  {
+    "id": "heap_top_k",
+    "number": 14,
+    "name": "Heap Top-K",
+    "category": "Most Asked",
+    "file": "14_heap_top_k.json",
+    "problem_count": 5
+  },
+  {
+    "id": "backtracking",
+    "number": 15,
+    "name": "Backtracking",
+    "category": "Most Asked",
+    "file": "15_backtracking.json",
+    "problem_count": 5
+  },
+  {
+    "id": "dp_subsets",
+    "number": 16,
+    "name": "DP on Subsets",
+    "category": "Most Asked",
+    "file": "16_dp_subsets.json",
+    "problem_count": 5
+  },
+  {
+    "id": "dp_strings",
+    "number": 17,
+    "name": "DP on Strings",
+    "category": "Most Asked",
+    "file": "17_dp_strings.json",
+    "problem_count": 5
+  },
+  {
+    "id": "trie",
+    "number": 18,
+    "name": "Trie",
+    "category": "Most Asked",
+    "file": "18_trie.json",
+    "problem_count": 5
+  },
+  {
+    "id": "bit_manipulation",
+    "number": 19,
+    "name": "Bit Manipulation",
+    "category": "Most Asked",
+    "file": "19_bit_manipulation.json",
+    "problem_count": 5
+  },
+  {
+    "id": "greedy",
+    "number": 20,
+    "name": "Greedy",
+    "category": "Most Asked",
+    "file": "20_greedy.json",
+    "problem_count": 5
+  }
+]

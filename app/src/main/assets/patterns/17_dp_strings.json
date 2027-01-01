@@ -1,0 +1,576 @@
+{
+  "id": "dp_strings",
+  "number": 17,
+  "name": "DP on Strings",
+  "category": "Most Asked",
+  "idea": "Build a 2D table dp[i][j] comparing prefixes s[:i] and t[:j]. When characters match, transition diagonally from dp[i-1][j-1]; otherwise combine top and left neighbors.",
+  "when_to_use": [
+    "Longest common subsequence, edit distance, delete to match.",
+    "Longest palindromic subsequence (string vs its reverse).",
+    "Count distinct subsequences."
+  ],
+  "template": "dp = [[0] * (m + 1) for _ in range(n + 1)]\nfor i in range(1, n + 1):\n    for j in range(1, m + 1):\n        if a[i-1] == b[j-1]:\n            dp[i][j] = dp[i-1][j-1] + 1\n        else:\n            dp[i][j] = max(dp[i-1][j], dp[i][j-1])",
+  "dry_run": "a='abcde', b='ace' -> matching chars 'a','c','e' yield LCS = 3.",
+  "time_complexity": "O(n * m)",
+  "space_complexity": "O(n * m) or O(min(n, m))",
+  "problems": [
+    {
+      "id": "lc_1143",
+      "lc_number": 1143,
+      "title": "Longest Common Subsequence",
+      "difficulty": "Medium",
+      "statement": "Given two strings text1 and text2, return the length of their longest common subsequence (0 if none).",
+      "examples": [
+        {
+          "input": "text1='abcde', text2='ace'",
+          "output": "3",
+          "explanation": "'ace' is common to both."
+        }
+      ],
+      "constraints": [
+        "1 <= len(text1), len(text2) <= 1,000"
+      ],
+      "hints": [
+        "Use (n+1) x (m+1) DP grid.",
+        "Match -> diagonal + 1; mismatch -> max(top, left)."
+      ],
+      "starter_code": "def longest_common_subsequence(text1: str, text2: str) -> int:\n    pass\n",
+      "expected_time": "O(n * m)",
+      "expected_space": "O(n * m)",
+      "mode": "function",
+      "entry_point": "longest_common_subsequence",
+      "arg_types": [
+        "str",
+        "str"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "abcde",
+            "ace"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            "abc",
+            "def"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            "abc"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "b"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "bl",
+            "yby"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "ezupkr",
+            "ubmrapg"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "oxcpqrsvwf",
+            "shmtulqrypy"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaaa",
+            "aa"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "abcbdab",
+            "bdcaba"
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "lc_583",
+      "lc_number": 583,
+      "title": "Delete Operation for Two Strings",
+      "difficulty": "Medium",
+      "statement": "In one step you may delete any character from either word1 or word2. Return the minimum number of deletions required to make both words identical.",
+      "examples": [
+        {
+          "input": "word1='sea', word2='eat'",
+          "output": "2",
+          "explanation": "Delete 's' and 't' to leave 'ea'."
+        }
+      ],
+      "constraints": [
+        "1 <= len(word1), len(word2) <= 500"
+      ],
+      "hints": [
+        "Find the Longest Common Subsequence length `lcs`.",
+        "Answer is len(word1) + len(word2) - 2 * lcs."
+      ],
+      "starter_code": "def min_distance(word1: str, word2: str) -> int:\n    pass\n",
+      "expected_time": "O(n * m)",
+      "expected_space": "O(n * m)",
+      "mode": "function",
+      "entry_point": "min_distance",
+      "arg_types": [
+        "str",
+        "str"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "sea",
+            "eat"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            "leetcode",
+            "etco"
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "b"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            "abc"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            "def"
+          ],
+          "expected": 6
+        },
+        {
+          "sample": false,
+          "args": [
+            "abcd",
+            "bc"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "intention",
+            "execution"
+          ],
+          "expected": 8
+        },
+        {
+          "sample": false,
+          "args": [
+            "park",
+            "spake"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaaa",
+            "a"
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_516",
+      "lc_number": 516,
+      "title": "Longest Palindromic Subsequence",
+      "difficulty": "Medium",
+      "statement": "Given a string s, return the length of the longest subsequence of s that reads the same forwards and backwards.",
+      "examples": [
+        {
+          "input": "s = 'bbbab'",
+          "output": "4",
+          "explanation": "'bbbb' has length 4."
+        }
+      ],
+      "constraints": [
+        "1 <= len(s) <= 1,000"
+      ],
+      "hints": [
+        "The longest palindromic subsequence of s is simply LCS(s, s[::-1])."
+      ],
+      "starter_code": "def longest_palindrome_subseq(s: str) -> int:\n    pass\n",
+      "expected_time": "O(n^2)",
+      "expected_space": "O(n^2)",
+      "mode": "function",
+      "entry_point": "longest_palindrome_subseq",
+      "arg_types": [
+        "str"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "bbbab"
+          ],
+          "expected": 4
+        },
+        {
+          "sample": true,
+          "args": [
+            "cbbd"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "a"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "aa"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "ab"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "racecar"
+          ],
+          "expected": 7
+        },
+        {
+          "sample": false,
+          "args": [
+            "agbdba"
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            "abcdef"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaaa"
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "abacaba"
+          ],
+          "expected": 7
+        }
+      ]
+    },
+    {
+      "id": "lc_72",
+      "lc_number": 72,
+      "title": "Edit Distance",
+      "difficulty": "Medium",
+      "statement": "Given word1 and word2, return the minimum number of single-character insertions, deletions, or replacements needed to transform word1 into word2.",
+      "examples": [
+        {
+          "input": "word1='horse', word2='ros'",
+          "output": "3",
+          "explanation": "horse -> rorse -> rose -> ros."
+        }
+      ],
+      "constraints": [
+        "0 <= len(word1), len(word2) <= 500"
+      ],
+      "hints": [
+        "Base cases: dp[i][0] = i and dp[0][j] = j.",
+        "Match: dp[i-1][j-1]. Mismatch: 1 + min(delete, insert, replace)."
+      ],
+      "starter_code": "def edit_distance(word1: str, word2: str) -> int:\n    pass\n",
+      "expected_time": "O(n * m)",
+      "expected_space": "O(n * m)",
+      "mode": "function",
+      "entry_point": "edit_distance",
+      "arg_types": [
+        "str",
+        "str"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "horse",
+            "ros"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            "intention",
+            "execution"
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            "",
+            ""
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "",
+            "abc"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "b"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "kitten",
+            "sitting"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            "yabd"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "saturday",
+            "sunday"
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_115",
+      "lc_number": 115,
+      "title": "Distinct Subsequences",
+      "difficulty": "Hard",
+      "statement": "Given strings s and t, count how many distinct subsequences of s equal t.",
+      "examples": [
+        {
+          "input": "s='rabbbit', t='rabbit'",
+          "output": "3",
+          "explanation": "Choose which of the 3 'b's to omit."
+        }
+      ],
+      "constraints": [
+        "1 <= len(s), len(t) <= 1,000"
+      ],
+      "hints": [
+        "Use 1D DP array of size len(t)+1 with dp[0] = 1.",
+        "Iterate j backwards from m down to 1: if s[i-1] == t[j-1], dp[j] += dp[j-1]."
+      ],
+      "starter_code": "def num_distinct(s: str, t: str) -> int:\n    pass\n",
+      "expected_time": "O(n * m)",
+      "expected_space": "O(m)",
+      "mode": "function",
+      "entry_point": "num_distinct",
+      "arg_types": [
+        "str",
+        "str"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "rabbbit",
+            "rabbit"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            "babgbag",
+            "bag"
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "b"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            "abcd"
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaaa",
+            "aa"
+          ],
+          "expected": 6
+        },
+        {
+          "sample": false,
+          "args": [
+            "abab",
+            "ab"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaa",
+            "aaa"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "aabb",
+            "ab"
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "xyz",
+            "z"
+          ],
+          "expected": 1
+        }
+      ]
+    }
+  ]
+}

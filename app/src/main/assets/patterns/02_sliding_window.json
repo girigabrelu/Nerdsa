@@ -1,0 +1,729 @@
+{
+  "id": "sliding_window",
+  "number": 2,
+  "name": "Sliding Window",
+  "category": "Array",
+  "idea": "Maintain a contiguous window [l, r] over the sequence. Expand r to include new elements, and shrink l whenever the window violates a constraint (or exceeds size k). Every element enters and leaves the window at most once, keeping the scan O(n).",
+  "when_to_use": [
+    "The prompt asks for a contiguous subarray or substring.",
+    "You need the longest, shortest, or maximum-sum slice of size k.",
+    "Phrases like 'at most K distinct', 'without repeating', or 'minimum window'."
+  ],
+  "template": "seen, l, best = {}, 0, 0\nfor r, ch in enumerate(s):\n    seen[ch] = seen.get(ch, 0) + 1\n    while seen[ch] > 1:  # window broke rule\n        seen[s[l]] -= 1\n        l += 1\n    best = max(best, r - l + 1)",
+  "dry_run": "String \"abcabcbb\":\n1. Expand r=0..2 -> \"abc\" (len 3).\n2. r=3 ('a') repeats -> shrink l past first 'a' -> \"bca\" (len 3).\n3. Continue until end; maximum unique window length is 3.",
+  "time_complexity": "O(n)",
+  "space_complexity": "O(k) or O(alphabet)",
+  "problems": [
+    {
+      "id": "lc_643",
+      "lc_number": 643,
+      "title": "Maximum Average Subarray I",
+      "difficulty": "Easy",
+      "statement": "Given an integer array nums and an integer k, find the contiguous subarray of length exactly k that has the highest average value, and return that average as a float.",
+      "examples": [
+        {
+          "input": "nums = [1, 12, -5, -6, 50, 3], k = 4",
+          "output": "12.75",
+          "explanation": "(12 - 5 - 6 + 50) / 4 = 12.75."
+        },
+        {
+          "input": "nums = [5], k = 1",
+          "output": "5.0",
+          "explanation": "Only one window exists."
+        }
+      ],
+      "constraints": [
+        "1 <= k <= len(nums) <= 100,000",
+        "-10^4 <= nums[i] <= 10^4"
+      ],
+      "hints": [
+        "Compute the sum of the first k items.",
+        "Slide the window right by adding nums[i] and subtracting nums[i - k].",
+        "Divide the maximum window sum by k at the end."
+      ],
+      "starter_code": "def find_max_average(nums: list[int], k: int) -> float:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "find_max_average",
+      "arg_types": [
+        "list",
+        "int"
+      ],
+      "return_type": "float",
+      "compare_mode": "float_tol",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              12,
+              -5,
+              -6,
+              50,
+              3
+            ],
+            4
+          ],
+          "expected": 12.75
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              5
+            ],
+            1
+          ],
+          "expected": 5.0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -2,
+              -3,
+              -4
+            ],
+            2
+          ],
+          "expected": -1.5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              4,
+              0,
+              3,
+              2
+            ],
+            1
+          ],
+          "expected": 4.0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              7,
+              4,
+              5,
+              8,
+              8,
+              3,
+              9,
+              8,
+              7,
+              6
+            ],
+            7
+          ],
+          "expected": 7.0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            5
+          ],
+          "expected": 3.0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -10,
+              10,
+              -10,
+              10
+            ],
+            2
+          ],
+          "expected": 0.0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              100,
+              -1,
+              100,
+              -1
+            ],
+            2
+          ],
+          "expected": 49.5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3
+          ],
+          "expected": 0.0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              3,
+              3,
+              4,
+              3,
+              0
+            ],
+            3
+          ],
+          "expected": 3.3333333333333335
+        }
+      ]
+    },
+    {
+      "id": "lc_3",
+      "lc_number": 3,
+      "title": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "statement": "Given a string s, return the length of the longest contiguous substring that contains no duplicate characters.",
+      "examples": [
+        {
+          "input": "s = \"abcabcbb\"",
+          "output": "3",
+          "explanation": "\"abc\" has length 3 with all unique characters."
+        },
+        {
+          "input": "s = \"bbbbb\"",
+          "output": "1",
+          "explanation": "Every character is the same, so the max length is 1."
+        }
+      ],
+      "constraints": [
+        "0 <= len(s) <= 50,000",
+        "s may contain letters, digits, symbols, and spaces."
+      ],
+      "hints": [
+        "Store the last seen index of each character in a dictionary.",
+        "When you see a duplicate inside the current window [l, r], jump l to seen[ch] + 1.",
+        "Update best = max(best, r - l + 1) at every step."
+      ],
+      "starter_code": "def length_of_longest_substring(s: str) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(min(n, alphabet))",
+      "mode": "function",
+      "entry_point": "length_of_longest_substring",
+      "arg_types": [
+        "str"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "abcabcbb"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            "bbbbb"
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "pwwkew"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            ""
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            " "
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "au"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "dvdf"
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "abba"
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "abcdefg"
+          ],
+          "expected": 7
+        },
+        {
+          "sample": false,
+          "args": [
+            "a1b2c3a4b5"
+          ],
+          "expected": 7
+        },
+        {
+          "sample": false,
+          "args": [
+            "tmmzuxt"
+          ],
+          "expected": 5
+        }
+      ]
+    },
+    {
+      "id": "lc_209",
+      "lc_number": 209,
+      "title": "Minimum Size Subarray Sum",
+      "difficulty": "Medium",
+      "statement": "Given a positive integer target and a list of positive integers nums, return the smallest length of a contiguous subarray whose sum is at least target. Return 0 if no such subarray exists.",
+      "examples": [
+        {
+          "input": "target = 7, nums = [2, 3, 1, 2, 4, 3]",
+          "output": "2",
+          "explanation": "[4, 3] has sum 7 and length 2."
+        },
+        {
+          "input": "target = 11, nums = [1, 1, 1, 1, 1]",
+          "output": "0",
+          "explanation": "The total sum is only 5."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 100,000",
+        "1 <= nums[i] <= 10,000"
+      ],
+      "hints": [
+        "Because all numbers are positive, expanding r increases the sum and shrinking l decreases it.",
+        "Whenever total >= target, record the length and shrink from the left.",
+        "Return 0 if the best length was never updated."
+      ],
+      "starter_code": "def min_subarray_len(target: int, nums: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "min_subarray_len",
+      "arg_types": [
+        "int",
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            7,
+            [
+              2,
+              3,
+              1,
+              2,
+              4,
+              3
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            11,
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            4,
+            [
+              1,
+              4,
+              4
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            15,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            10,
+            [
+              10
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            11,
+            [
+              10
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            100,
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            6,
+            [
+              1,
+              1,
+              1,
+              1,
+              6
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            5,
+            [
+              2,
+              3,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            8,
+            [
+              3,
+              4,
+              1,
+              1,
+              6
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_424",
+      "lc_number": 424,
+      "title": "Longest Repeating Character Replacement",
+      "difficulty": "Medium",
+      "statement": "Given an uppercase string s and an integer k, you may replace at most k characters with any other uppercase letter. Return the length of the longest substring that can be turned into all identical characters.",
+      "examples": [
+        {
+          "input": "s = \"ABAB\", k = 2",
+          "output": "4",
+          "explanation": "Replace both A's or both B's to get length 4."
+        },
+        {
+          "input": "s = \"AABABBA\", k = 1",
+          "output": "4",
+          "explanation": "Change one B in \"AABA\" -> \"AAAA\"."
+        }
+      ],
+      "constraints": [
+        "1 <= len(s) <= 100,000",
+        "0 <= k <= len(s)"
+      ],
+      "hints": [
+        "A window is valid when (window_len - max_freq) <= k.",
+        "Track character counts and the highest frequency seen in the window.",
+        "When invalid, shrink from the left by 1."
+      ],
+      "starter_code": "def character_replacement(s: str, k: int) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "character_replacement",
+      "arg_types": [
+        "str",
+        "int"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "ABAB",
+            2
+          ],
+          "expected": 4
+        },
+        {
+          "sample": true,
+          "args": [
+            "AABABBA",
+            1
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "AAAA",
+            0
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "ABCD",
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "ABCD",
+            3
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "A",
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            "ABBB",
+            2
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "BAAAB",
+            2
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            "KRSCDCSONAJNHLBMDQGIFCPEKPOHQIHLTDFQKLKLK",
+            4
+          ],
+          "expected": 7
+        },
+        {
+          "sample": false,
+          "args": [
+            "XYZZYZZ",
+            1
+          ],
+          "expected": 5
+        }
+      ]
+    },
+    {
+      "id": "lc_76",
+      "lc_number": 76,
+      "title": "Minimum Window Substring",
+      "difficulty": "Hard",
+      "statement": "Given two strings s and t, return the shortest contiguous substring of s that includes every character of t with at least the same multiplicity. If none exists, return an empty string.",
+      "examples": [
+        {
+          "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+          "output": "\"BANC\"",
+          "explanation": "\"BANC\" is the shortest window containing A, B, and C."
+        },
+        {
+          "input": "s = \"a\", t = \"aa\"",
+          "output": "\"\"",
+          "explanation": "s does not contain two 'a' characters."
+        }
+      ],
+      "constraints": [
+        "1 <= len(s), len(t) <= 100,000",
+        "Case-sensitive English letters."
+      ],
+      "hints": [
+        "Keep a frequency map `need` for t and a counter `missing` of unmatched chars.",
+        "Expand r until `missing == 0`, then shrink l while still valid to minimize length.",
+        "Track the best start index and window length."
+      ],
+      "starter_code": "def min_window(s: str, t: str) -> str:\n    pass\n",
+      "expected_time": "O(n + m)",
+      "expected_space": "O(alphabet)",
+      "mode": "function",
+      "entry_point": "min_window",
+      "arg_types": [
+        "str",
+        "str"
+      ],
+      "return_type": "str",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "ADOBECODEBANC",
+            "ABC"
+          ],
+          "expected": "BANC"
+        },
+        {
+          "sample": true,
+          "args": [
+            "a",
+            "aa"
+          ],
+          "expected": ""
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": "a"
+        },
+        {
+          "sample": false,
+          "args": [
+            "ab",
+            "b"
+          ],
+          "expected": "b"
+        },
+        {
+          "sample": false,
+          "args": [
+            "ab",
+            "a"
+          ],
+          "expected": "a"
+        },
+        {
+          "sample": false,
+          "args": [
+            "abc",
+            "cba"
+          ],
+          "expected": "abc"
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaflslflsldkalskaaa",
+            "aaa"
+          ],
+          "expected": "aaa"
+        },
+        {
+          "sample": false,
+          "args": [
+            "xyz",
+            "a"
+          ],
+          "expected": ""
+        },
+        {
+          "sample": false,
+          "args": [
+            "bbaa",
+            "aba"
+          ],
+          "expected": "baa"
+        },
+        {
+          "sample": false,
+          "args": [
+            "cabwefgewcwaefgcf",
+            "cae"
+          ],
+          "expected": "cwae"
+        }
+      ]
+    }
+  ]
+}

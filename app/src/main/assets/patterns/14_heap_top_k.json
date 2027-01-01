@@ -1,0 +1,1381 @@
+{
+  "id": "heap_top_k",
+  "number": 14,
+  "name": "Heap Top-K",
+  "category": "Most Asked",
+  "idea": "Maintain a heap capped at size k. To keep the k largest elements, use a min-heap and evict the smallest whenever size exceeds k. This avoids sorting the entire array and runs in O(n log k).",
+  "when_to_use": [
+    "'K largest / smallest / most frequent' elements.",
+    "K closest points or K pairs with smallest sums.",
+    "Running median over a data stream (two balanced heaps)."
+  ],
+  "template": "import heapq\nh = []\nfor x in nums:\n    heapq.heappush(h, x)\n    if len(h) > k:\n        heapq.heappop(h)  # drop smallest\nkth_largest = h[0]",
+  "dry_run": "nums = [3,2,1,5,6,4], k = 2.\nHeap retains {5, 6} -> top h[0] = 5.",
+  "time_complexity": "O(n log k)",
+  "space_complexity": "O(k)",
+  "problems": [
+    {
+      "id": "lc_215",
+      "lc_number": 215,
+      "title": "Kth Largest Element in an Array",
+      "difficulty": "Medium",
+      "statement": "Given an integer list nums and integer k, return the kth largest value in sorted order (counting duplicates, not the kth distinct value).",
+      "examples": [
+        {
+          "input": "nums = [3,2,1,5,6,4], k = 2",
+          "output": "5",
+          "explanation": "Sorted descending: [6,5,4,3,2,1]."
+        }
+      ],
+      "constraints": [
+        "1 <= k <= len(nums) <= 100,000"
+      ],
+      "hints": [
+        "Keep a min-heap of size k.",
+        "Pop whenever heap length exceeds k.",
+        "The answer is h[0]."
+      ],
+      "starter_code": "def find_kth_largest(nums: list[int], k: int) -> int:\n    pass\n",
+      "expected_time": "O(n log k)",
+      "expected_space": "O(k)",
+      "mode": "function",
+      "entry_point": "find_kth_largest",
+      "arg_types": [
+        "list",
+        "int"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              3,
+              2,
+              1,
+              5,
+              6,
+              4
+            ],
+            2
+          ],
+          "expected": 5
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              3,
+              2,
+              3,
+              1,
+              2,
+              4,
+              5,
+              5,
+              6
+            ],
+            4
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              1
+            ],
+            1
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              1
+            ],
+            2
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -2,
+              -3,
+              -4
+            ],
+            2
+          ],
+          "expected": -2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            3
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              20,
+              30,
+              40,
+              50
+            ],
+            5
+          ],
+          "expected": 10
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              20,
+              30,
+              40,
+              50
+            ],
+            1
+          ],
+          "expected": 50
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            3
+          ],
+          "expected": 5
+        }
+      ]
+    },
+    {
+      "id": "lc_347",
+      "lc_number": 347,
+      "title": "Top K Frequent Elements",
+      "difficulty": "Medium",
+      "statement": "Given an integer array nums and integer k, return any k elements that appear most frequently (order does not matter).",
+      "examples": [
+        {
+          "input": "nums = [1,1,1,2,2,3], k = 2",
+          "output": "[1,2]",
+          "explanation": "1 appears 3 times, 2 appears 2 times."
+        }
+      ],
+      "constraints": [
+        "1 <= k <= number of distinct elements"
+      ],
+      "hints": [
+        "Count frequencies with Counter(nums).",
+        "Use a min-heap of size k keyed by frequency (or heapq.nlargest)."
+      ],
+      "starter_code": "def top_k_frequent(nums: list[int], k: int) -> list[int]:\n    pass\n",
+      "expected_time": "O(n log k)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "top_k_frequent",
+      "arg_types": [
+        "list",
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "top_k_frequent",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            2
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              4,
+              1,
+              -1,
+              2,
+              -1,
+              2,
+              3
+            ],
+            2
+          ],
+          "expected": [
+            -1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            3
+          ],
+          "expected": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              5,
+              5,
+              6,
+              6,
+              7
+            ],
+            1
+          ],
+          "expected": [
+            5
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -1,
+              0,
+              0,
+              0,
+              2
+            ],
+            2
+          ],
+          "expected": [
+            0,
+            -1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              7,
+              7,
+              8,
+              8,
+              9,
+              9,
+              7
+            ],
+            2
+          ],
+          "expected": [
+            7,
+            8
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              20,
+              10,
+              30,
+              10,
+              20
+            ],
+            2
+          ],
+          "expected": [
+            10,
+            20
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              4
+            ],
+            3
+          ],
+          "expected": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              1,
+              2,
+              3,
+              0
+            ],
+            1
+          ],
+          "expected": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_973",
+      "lc_number": 973,
+      "title": "K Closest Points to Origin",
+      "difficulty": "Medium",
+      "statement": "Given 2D points [x, y] and integer k, return the k points closest to (0, 0) by Euclidean distance (any order).",
+      "examples": [
+        {
+          "input": "points = [[1,3],[-2,2]], k = 1",
+          "output": "[[-2,2]]",
+          "explanation": "Distance^2: 10 vs 8."
+        }
+      ],
+      "constraints": [
+        "1 <= k <= len(points) <= 10,000"
+      ],
+      "hints": [
+        "Compare squared distances x*x + y*y (no sqrt needed).",
+        "Maintain a max-heap of size k using negated distances."
+      ],
+      "starter_code": "def k_closest(points: list[list[int]], k: int) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(n log k)",
+      "expected_space": "O(k)",
+      "mode": "function",
+      "entry_point": "k_closest",
+      "arg_types": [
+        "list",
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "k_closest_points",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                -2,
+                2
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            [
+              -2,
+              2
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                5,
+                -1
+              ],
+              [
+                -2,
+                4
+              ]
+            ],
+            2
+          ],
+          "expected": [
+            [
+              -2,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            2
+          ],
+          "expected": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                3
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                -1,
+                -1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            2
+          ],
+          "expected": [
+            [
+              -1,
+              -1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            2
+          ],
+          "expected": [
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            2
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                5,
+                5
+              ],
+              [
+                -5,
+                -5
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            1
+          ],
+          "expected": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            3
+          ],
+          "expected": [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_373",
+      "lc_number": 373,
+      "title": "Find K Pairs with Smallest Sums",
+      "difficulty": "Medium",
+      "statement": "Given two non-decreasing integer arrays nums1 and nums2 and integer k, return k pairs [u, v] (u from nums1, v from nums2) having the smallest sums.",
+      "examples": [
+        {
+          "input": "nums1=[1,7,11], nums2=[2,4,6], k=3",
+          "output": "[[1,2],[1,4],[1,6]]",
+          "explanation": "Sums 3, 5, 7."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums1), len(nums2) <= 100,000"
+      ],
+      "hints": [
+        "Seed a min-heap with (nums1[i] + nums2[0], i, 0) for i < min(len(nums1), k).",
+        "Pop smallest (s, i, j) and push (nums1[i] + nums2[j+1], i, j+1)."
+      ],
+      "starter_code": "def k_smallest_pairs(nums1: list[int], nums2: list[int], k: int) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(k log k)",
+      "expected_space": "O(k)",
+      "mode": "function",
+      "entry_point": "k_smallest_pairs",
+      "arg_types": [
+        "list",
+        "list",
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "k_pairs_smallest_sums",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              7,
+              11
+            ],
+            [
+              2,
+              4,
+              6
+            ],
+            3
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              6
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            2
+          ],
+          "expected": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ],
+            3
+          ],
+          "expected": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            1
+          ],
+          "expected": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          "expected": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -5,
+              -2,
+              0
+            ],
+            [
+              1,
+              3,
+              5
+            ],
+            3
+          ],
+          "expected": [
+            [
+              -5,
+              1
+            ],
+            [
+              -5,
+              3
+            ],
+            [
+              -2,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              2,
+              2
+            ],
+            5
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              4,
+              6
+            ],
+            [
+              1,
+              3,
+              5
+            ],
+            4
+          ],
+          "expected": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              10,
+              100
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          "expected": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              10,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            4
+          ],
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_295",
+      "lc_number": 295,
+      "title": "Find Median from Data Stream",
+      "difficulty": "Hard",
+      "statement": "Implement MedianFinder with addNum(num) and findMedian(). Keep insertions fast and return the current median as a float.",
+      "examples": [
+        {
+          "input": "addNum(1), addNum(2), findMedian(), addNum(3), findMedian()",
+          "output": "[null, null, 1.5, null, 2.0]",
+          "explanation": "Two heaps keep lower and upper halves balanced."
+        }
+      ],
+      "constraints": [
+        "Up to 50,000 calls",
+        "findMedian called only when at least 1 number exists."
+      ],
+      "hints": [
+        "Keep a max-heap `small` (via negated values) for the lower half and a min-heap `large` for the upper half.",
+        "Balance sizes so len(small) is equal to len(large) or len(large) + 1."
+      ],
+      "starter_code": "class MedianFinder:\n    def __init__(self):\n        pass\n\n    def addNum(self, num: int) -> None:\n        pass\n\n    def findMedian(self) -> float:\n        pass\n",
+      "expected_time": "O(log n) add, O(1) median",
+      "expected_space": "O(n)",
+      "mode": "class",
+      "entry_point": "MedianFinder",
+      "arg_types": [],
+      "return_type": "value",
+      "compare_mode": "float_list_tol_or_none",
+      "tests": [
+        {
+          "sample": true,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "findMedian",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [],
+            [
+              3
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            1.5,
+            null,
+            2.0
+          ]
+        },
+        {
+          "sample": true,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              5
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            5.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              -1
+            ],
+            [
+              -2
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            -1.5
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              10
+            ],
+            [
+              2
+            ],
+            [
+              8
+            ],
+            [
+              4
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            6.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "findMedian",
+            "addNum",
+            "findMedian",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              6
+            ],
+            [],
+            [
+              10
+            ],
+            [],
+            [
+              2
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            6.0,
+            null,
+            8.0,
+            null,
+            6.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            null,
+            0.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              -5
+            ],
+            [
+              5
+            ],
+            [
+              -1
+            ],
+            [
+              1
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              100
+            ],
+            [
+              200
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            150.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              3
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            null,
+            2.0
+          ]
+        },
+        {
+          "sample": false,
+          "ops": [
+            "MedianFinder",
+            "addNum",
+            "addNum",
+            "addNum",
+            "addNum",
+            "addNum",
+            "findMedian"
+          ],
+          "args": [
+            [],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ],
+            []
+          ],
+          "expected": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            3.0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1240 @@
+{
+  "id": "bfs",
+  "number": 9,
+  "name": "BFS",
+  "category": "Tree & Graph",
+  "idea": "Explore level by level using a FIFO queue. In an unweighted graph or grid, the first time you reach any node is guaranteed to be via the fewest steps — making BFS the natural tool for shortest paths and spreading simulations.",
+  "when_to_use": [
+    "Shortest path or minimum steps in an unweighted graph/grid.",
+    "Level-order traversal of a binary tree.",
+    "Multi-source spreading: rotting oranges, fire, distance to nearest zero."
+  ],
+  "template": "q, seen, steps = deque([start]), {start}, 0\nwhile q:\n    for _ in range(len(q)):  # one level\n        u = q.popleft()\n        if u == goal:\n            return steps\n        for v in nbrs(u):\n            if v not in seen:\n                seen.add(v)\n                q.append(v)\n    steps += 1",
+  "dry_run": "Rotting Oranges: enqueue all initially rotten cells (minute 0). Each BFS wave turns adjacent fresh oranges rotten (+1 minute).",
+  "time_complexity": "O(V + E)",
+  "space_complexity": "O(V)",
+  "problems": [
+    {
+      "id": "lc_102",
+      "lc_number": 102,
+      "title": "Binary Tree Level Order Traversal",
+      "difficulty": "Medium",
+      "statement": "Given the root of a binary tree, return its node values grouped level by level from top to bottom and left to right.",
+      "examples": [
+        {
+          "input": "root = [3,9,20,null,null,15,7]",
+          "output": "[[3],[9,20],[15,7]]",
+          "explanation": "Three levels of the tree."
+        },
+        {
+          "input": "root = []",
+          "output": "[]",
+          "explanation": "Empty tree."
+        }
+      ],
+      "constraints": [
+        "0 <= nodes <= 2,000"
+      ],
+      "hints": [
+        "Start a queue with root if it is not None.",
+        "Process len(q) nodes per level before moving on.",
+        "Append left and right children when present."
+      ],
+      "starter_code": "def level_order(root) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "level_order",
+      "arg_types": [
+        "tree_node"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          "expected": [
+            [
+              3
+            ],
+            [
+              9,
+              20
+            ],
+            [
+              15,
+              7
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              null,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6,
+              7
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              null,
+              3,
+              null,
+              4
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              null,
+              2,
+              null,
+              3,
+              null,
+              4
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              -1,
+              1,
+              -2,
+              null,
+              null,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              0
+            ],
+            [
+              -1,
+              1
+            ],
+            [
+              -2,
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              5,
+              15,
+              3,
+              7,
+              null,
+              18
+            ]
+          ],
+          "expected": [
+            [
+              10
+            ],
+            [
+              5,
+              15
+            ],
+            [
+              3,
+              7,
+              18
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_200",
+      "lc_number": 200,
+      "title": "Number of Islands",
+      "difficulty": "Medium",
+      "statement": "Given a 2D grid of '1' (land) and '0' (water), count how many separate islands exist when land connects horizontally and vertically.",
+      "examples": [
+        {
+          "input": "grid = [['1','1','0'],['0','1','0'],['0','0','1']]",
+          "output": "2",
+          "explanation": "Two disconnected land regions."
+        }
+      ],
+      "constraints": [
+        "1 <= rows, cols <= 300"
+      ],
+      "hints": [
+        "Scan every cell; whenever you hit '1', increment count and launch BFS/DFS.",
+        "Mark visited land cells as '0' immediately when enqueuing.",
+        "Explore all 4 orthogonal neighbors."
+      ],
+      "starter_code": "def num_islands(grid: list[list[str]]) -> int:\n    pass\n",
+      "expected_time": "O(R * C)",
+      "expected_space": "O(R * C)",
+      "mode": "function",
+      "entry_point": "num_islands",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "1",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "1",
+                "1",
+                "1",
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "0"
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "1"
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0"
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "1",
+                "1"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "1",
+                "0",
+                "1"
+              ],
+              [
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "1",
+                "0",
+                "1",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "1"
+              ],
+              [
+                "0"
+              ],
+              [
+                "1"
+              ],
+              [
+                "0"
+              ],
+              [
+                "1"
+              ]
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_994",
+      "lc_number": 994,
+      "title": "Rotting Oranges",
+      "difficulty": "Medium",
+      "statement": "Each cell in a grid is empty (0), fresh (1), or rotten (2). Every minute, any fresh orange adjacent (4-directionally) to a rotten orange becomes rotten. Return the minutes until no fresh orange remains, or -1 if impossible.",
+      "examples": [
+        {
+          "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
+          "output": "4",
+          "explanation": "Spread takes 4 minutes."
+        }
+      ],
+      "constraints": [
+        "1 <= rows, cols <= 10"
+      ],
+      "hints": [
+        "Enqueue every initially rotten orange before starting BFS (multi-source).",
+        "Track the count of remaining fresh oranges.",
+        "Loop while q and fresh > 0; each wave adds 1 minute."
+      ],
+      "starter_code": "def oranges_rotting(grid: list[list[int]]) -> int:\n    pass\n",
+      "expected_time": "O(R * C)",
+      "expected_space": "O(R * C)",
+      "mode": "function",
+      "entry_point": "oranges_rotting",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                2,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                2
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": -1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                2,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": -1
+        }
+      ]
+    },
+    {
+      "id": "lc_542",
+      "lc_number": 542,
+      "title": "01 Matrix",
+      "difficulty": "Medium",
+      "statement": "Given a binary matrix mat containing at least one 0, return a matrix of the same size where each cell holds the Manhattan distance to its nearest 0.",
+      "examples": [
+        {
+          "input": "mat = [[0,0,0],[0,1,0],[1,1,1]]",
+          "output": "[[0,0,0],[0,1,0],[1,2,1]]",
+          "explanation": "Center bottom cell is 2 steps from the nearest 0."
+        }
+      ],
+      "constraints": [
+        "1 <= R, C <= 100",
+        "At least one 0 exists."
+      ],
+      "hints": [
+        "Start multi-source BFS from ALL 0 cells simultaneously.",
+        "Initialize distance to 0 for zeros and -1 (unvisited) for ones.",
+        "The first time BFS visits a cell gives its shortest distance."
+      ],
+      "starter_code": "def update_matrix(mat: list[list[int]]) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(R * C)",
+      "expected_space": "O(R * C)",
+      "mode": "function",
+      "entry_point": "update_matrix",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              4,
+              3,
+              2
+            ],
+            [
+              3,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_127",
+      "lc_number": 127,
+      "title": "Word Ladder",
+      "difficulty": "Hard",
+      "statement": "Transform begin_word into end_word by changing exactly one letter at a time, where every intermediate word must belong to word_list. Return the length of the shortest transformation sequence (counting both endpoints), or 0 if none exists.",
+      "examples": [
+        {
+          "input": "begin='hit', end='cog', list=['hot','dot','dog','lot','log','cog']",
+          "output": "5",
+          "explanation": "hit -> hot -> dot -> dog -> cog."
+        }
+      ],
+      "constraints": [
+        "1 <= len(word) <= 10",
+        "All words have equal length."
+      ],
+      "hints": [
+        "Group words by wildcard pattern like h*t -> [hot, hit].",
+        "Run BFS from begin_word with step count starting at 1.",
+        "Track visited words so you never cycle."
+      ],
+      "starter_code": "def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:\n    pass\n",
+      "expected_time": "O(M^2 * N)",
+      "expected_space": "O(M^2 * N)",
+      "mode": "function",
+      "entry_point": "ladder_length",
+      "arg_types": [
+        "str",
+        "str",
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            "hit",
+            "cog",
+            [
+              "hot",
+              "dot",
+              "dog",
+              "lot",
+              "log",
+              "cog"
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": true,
+          "args": [
+            "hit",
+            "cog",
+            [
+              "hot",
+              "dot",
+              "dog",
+              "lot",
+              "log"
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "a",
+            "c",
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "hot",
+            "dog",
+            [
+              "hot",
+              "dog"
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            "hot",
+            "dot",
+            [
+              "dot"
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            "red",
+            "tax",
+            [
+              "ted",
+              "tex",
+              "red",
+              "tax",
+              "tad",
+              "den",
+              "rex",
+              "pee"
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "ab",
+            "cd",
+            [
+              "ad",
+              "bd",
+              "cd"
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            "aaa",
+            "bbb",
+            [
+              "aba",
+              "abb",
+              "bbb"
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "cat",
+            "dog",
+            [
+              "cot",
+              "cog",
+              "dog"
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            "cat",
+            "cat",
+            [
+              "cat"
+            ]
+          ],
+          "expected": 1
+        }
+      ]
+    }
+  ]
+}

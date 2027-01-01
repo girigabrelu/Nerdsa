@@ -1,0 +1,1522 @@
+{
+  "id": "backtracking",
+  "number": 15,
+  "name": "Backtracking",
+  "category": "Most Asked",
+  "idea": "Build candidate solutions incrementally: choose an option, recurse deeper, then undo the choice (pop/restore) to explore the next branch. Prune invalid partial states early.",
+  "when_to_use": [
+    "Generate ALL subsets, permutations, or combinations.",
+    "Constraint puzzles: N-Queens, word search, Sudoku.",
+    "Small input bounds (n <= 15-20)."
+  ],
+  "template": "res = []\ndef bt(i, path):\n    if i == len(nums):\n        res.append(path[:]); return\n    path.append(nums[i]); bt(i + 1, path)  # choose\n    path.pop();           bt(i + 1, path)  # undo, skip\nbt(0, [])",
+  "dry_run": "nums = [1, 2]: branch choose/skip at each index -> [1,2], [1], [2], [].",
+  "time_complexity": "Exponential (e.g. O(2^n) or O(n!))",
+  "space_complexity": "O(n) recursion depth",
+  "problems": [
+    {
+      "id": "lc_78",
+      "lc_number": 78,
+      "title": "Subsets",
+      "difficulty": "Medium",
+      "statement": "Given a list of unique integers nums, return all possible subsets (the power set) in any order.",
+      "examples": [
+        {
+          "input": "nums = [1,2,3]",
+          "output": "[[],[1],[2],[3],[1,2],[1,3],[2,3],[1,2,3]]",
+          "explanation": "2^3 = 8 subsets."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 10"
+      ],
+      "hints": [
+        "At each index, choose to include or exclude nums[i].",
+        "Copy path[:] when saving to res."
+      ],
+      "starter_code": "def subsets(nums: list[int]) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(n * 2^n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "subsets",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted_groups",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            []
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": [
+            [
+              0
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5
+            ]
+          ],
+          "expected": [
+            [
+              5
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              1
+            ]
+          ],
+          "expected": [
+            [
+              -1,
+              1
+            ],
+            [
+              -1
+            ],
+            [
+              1
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              20
+            ]
+          ],
+          "expected": [
+            [
+              10,
+              20
+            ],
+            [
+              10
+            ],
+            [
+              20
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -2,
+              0,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              -2,
+              0,
+              2
+            ],
+            [
+              -2,
+              0
+            ],
+            [
+              -2,
+              2
+            ],
+            [
+              -2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ],
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              7,
+              8,
+              9
+            ]
+          ],
+          "expected": [
+            [
+              7,
+              8,
+              9
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              7
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              8
+            ],
+            [
+              9
+            ],
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_46",
+      "lc_number": 46,
+      "title": "Permutations",
+      "difficulty": "Medium",
+      "statement": "Given a list of distinct integers nums, return all possible orderings (permutations) in any order.",
+      "examples": [
+        {
+          "input": "nums = [1,2,3]",
+          "output": "[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]",
+          "explanation": "3! = 6 permutations."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 6"
+      ],
+      "hints": [
+        "Track which indices are already used with a boolean array.",
+        "When len(path) == len(nums), append path[:]."
+      ],
+      "starter_code": "def permute(nums: list[int]) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(n * n!)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "permute",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted_nested",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              2,
+              1,
+              3
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              1
+            ]
+          ],
+          "expected": [
+            [
+              -1,
+              1
+            ],
+            [
+              1,
+              -1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              4,
+              3
+            ],
+            [
+              1,
+              3,
+              2,
+              4
+            ],
+            [
+              1,
+              3,
+              4,
+              2
+            ],
+            [
+              1,
+              4,
+              2,
+              3
+            ],
+            [
+              1,
+              4,
+              3,
+              2
+            ],
+            [
+              2,
+              1,
+              3,
+              4
+            ],
+            [
+              2,
+              1,
+              4,
+              3
+            ],
+            [
+              2,
+              3,
+              1,
+              4
+            ],
+            [
+              2,
+              3,
+              4,
+              1
+            ],
+            [
+              2,
+              4,
+              1,
+              3
+            ],
+            [
+              2,
+              4,
+              3,
+              1
+            ],
+            [
+              3,
+              1,
+              2,
+              4
+            ],
+            [
+              3,
+              1,
+              4,
+              2
+            ],
+            [
+              3,
+              2,
+              1,
+              4
+            ],
+            [
+              3,
+              2,
+              4,
+              1
+            ],
+            [
+              3,
+              4,
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              2,
+              1
+            ],
+            [
+              4,
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              1,
+              3,
+              2
+            ],
+            [
+              4,
+              2,
+              1,
+              3
+            ],
+            [
+              4,
+              2,
+              3,
+              1
+            ],
+            [
+              4,
+              3,
+              1,
+              2
+            ],
+            [
+              4,
+              3,
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              6
+            ]
+          ],
+          "expected": [
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              5
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              2,
+              1
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              2,
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -2,
+              0,
+              2
+            ]
+          ],
+          "expected": [
+            [
+              -2,
+              0,
+              2
+            ],
+            [
+              -2,
+              2,
+              0
+            ],
+            [
+              0,
+              -2,
+              2
+            ],
+            [
+              0,
+              2,
+              -2
+            ],
+            [
+              2,
+              -2,
+              0
+            ],
+            [
+              2,
+              0,
+              -2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              20
+            ]
+          ],
+          "expected": [
+            [
+              10,
+              20
+            ],
+            [
+              20,
+              10
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              9,
+              8,
+              7
+            ]
+          ],
+          "expected": [
+            [
+              9,
+              8,
+              7
+            ],
+            [
+              9,
+              7,
+              8
+            ],
+            [
+              8,
+              9,
+              7
+            ],
+            [
+              8,
+              7,
+              9
+            ],
+            [
+              7,
+              9,
+              8
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_39",
+      "lc_number": 39,
+      "title": "Combination Sum",
+      "difficulty": "Medium",
+      "statement": "Given distinct positive integers `candidates` and a target integer, return all unique combinations whose elements sum to target. Each candidate may be reused unlimited times.",
+      "examples": [
+        {
+          "input": "candidates = [2,3,6,7], target = 7",
+          "output": "[[2,2,3],[7]]",
+          "explanation": "Order does not matter."
+        }
+      ],
+      "constraints": [
+        "1 <= len(candidates) <= 30",
+        "1 <= target <= 40"
+      ],
+      "hints": [
+        "Pass the starting index `i` (not `i+1`) so numbers can be reused without generating duplicate permutations.",
+        "Sort candidates so you can break early when c > remaining."
+      ],
+      "starter_code": "def combination_sum(candidates: list[int], target: int) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(2^(T/M))",
+      "expected_space": "O(T/M)",
+      "mode": "function",
+      "entry_point": "combination_sum",
+      "arg_types": [
+        "list",
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted_groups",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              2,
+              3,
+              6,
+              7
+            ],
+            7
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              3
+            ],
+            [
+              7
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              2,
+              3,
+              5
+            ],
+            8
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2
+            ],
+            1
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2
+            ],
+            2
+          ],
+          "expected": [
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2
+            ],
+            6
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            3
+          ],
+          "expected": [
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              3,
+              5
+            ],
+            1
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              4,
+              6
+            ],
+            6
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              6
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              3,
+              4,
+              5
+            ],
+            9
+          ],
+          "expected": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              2,
+              3,
+              7
+            ],
+            10
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              3,
+              3
+            ],
+            [
+              3,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_79",
+      "lc_number": 79,
+      "title": "Word Search",
+      "difficulty": "Medium",
+      "statement": "Given a 2D character grid and a string word, return True if word can be traced along sequentially adjacent (horizontal/vertical) cells without reusing the same cell twice.",
+      "examples": [
+        {
+          "input": "board = [['A','B','C','E'],['S','F','C','S'],['A','D','E','E']], word = 'ABCCED'",
+          "output": "true",
+          "explanation": "Valid 4-directional path exists."
+        }
+      ],
+      "constraints": [
+        "1 <= R, C <= 6",
+        "1 <= len(word) <= 15"
+      ],
+      "hints": [
+        "Try starting DFS from every cell matching word[0].",
+        "Temporarily overwrite board[r][c] = '#' to mark visited, then restore on backtrack."
+      ],
+      "starter_code": "def exist(board: list[list[str]], word: str) -> bool:\n    pass\n",
+      "expected_time": "O(R*C*3^L)",
+      "expected_space": "O(L)",
+      "mode": "function",
+      "entry_point": "exist",
+      "arg_types": [
+        "list",
+        "str"
+      ],
+      "return_type": "bool",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "ABCCED"
+          ],
+          "expected": true
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "ABCB"
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "SEE"
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a"
+              ]
+            ],
+            "a"
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a"
+              ]
+            ],
+            "b"
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            "acdb"
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            "abdc"
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "a",
+                "a"
+              ]
+            ],
+            "aaa"
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "C",
+                "A",
+                "A"
+              ],
+              [
+                "A",
+                "A",
+                "A"
+              ],
+              [
+                "B",
+                "C",
+                "D"
+              ]
+            ],
+            "AAB"
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                "A",
+                "B"
+              ],
+              [
+                "C",
+                "D"
+              ]
+            ],
+            "ABCD"
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "lc_51",
+      "lc_number": 51,
+      "title": "N-Queens",
+      "difficulty": "Hard",
+      "statement": "Place n queens on an n x n chessboard so no two queens attack each other. Return all distinct board solutions using 'Q' and '.' (order does not matter).",
+      "examples": [
+        {
+          "input": "n = 4",
+          "output": "2 valid 4x4 boards",
+          "explanation": "No shared row, col, or diagonal."
+        }
+      ],
+      "constraints": [
+        "1 <= n <= 7"
+      ],
+      "hints": [
+        "Place one queen per row.",
+        "Track occupied columns `c`, main diagonals `r - c`, and anti-diagonals `r + c` in sets."
+      ],
+      "starter_code": "def solve_n_queens(n: int) -> list[list[str]]:\n    pass\n",
+      "expected_time": "O(n!)",
+      "expected_space": "O(n^2)",
+      "mode": "function",
+      "entry_point": "solve_n_queens",
+      "arg_types": [
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "sorted_nested",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            4
+          ],
+          "expected": [
+            [
+              ".Q..",
+              "...Q",
+              "Q...",
+              "..Q."
+            ],
+            [
+              "..Q.",
+              "Q...",
+              "...Q",
+              ".Q.."
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            1
+          ],
+          "expected": [
+            [
+              "Q"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            2
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            3
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            5
+          ],
+          "expected": [
+            [
+              "Q....",
+              "..Q..",
+              "....Q",
+              ".Q...",
+              "...Q."
+            ],
+            [
+              "Q....",
+              "...Q.",
+              ".Q...",
+              "....Q",
+              "..Q.."
+            ],
+            [
+              ".Q...",
+              "...Q.",
+              "Q....",
+              "..Q..",
+              "....Q"
+            ],
+            [
+              ".Q...",
+              "....Q",
+              "..Q..",
+              "Q....",
+              "...Q."
+            ],
+            [
+              "..Q..",
+              "Q....",
+              "...Q.",
+              ".Q...",
+              "....Q"
+            ],
+            [
+              "..Q..",
+              "....Q",
+              ".Q...",
+              "...Q.",
+              "Q...."
+            ],
+            [
+              "...Q.",
+              "Q....",
+              "..Q..",
+              "....Q",
+              ".Q..."
+            ],
+            [
+              "...Q.",
+              ".Q...",
+              "....Q",
+              "..Q..",
+              "Q...."
+            ],
+            [
+              "....Q",
+              ".Q...",
+              "...Q.",
+              "Q....",
+              "..Q.."
+            ],
+            [
+              "....Q",
+              "..Q..",
+              "Q....",
+              "...Q.",
+              ".Q..."
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            6
+          ],
+          "expected": [
+            [
+              ".Q....",
+              "...Q..",
+              ".....Q",
+              "Q.....",
+              "..Q...",
+              "....Q."
+            ],
+            [
+              "..Q...",
+              ".....Q",
+              ".Q....",
+              "....Q.",
+              "Q.....",
+              "...Q.."
+            ],
+            [
+              "...Q..",
+              "Q.....",
+              "....Q.",
+              ".Q....",
+              ".....Q",
+              "..Q..."
+            ],
+            [
+              "....Q.",
+              "..Q...",
+              "Q.....",
+              ".....Q",
+              "...Q..",
+              ".Q...."
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            1
+          ],
+          "expected": [
+            [
+              "Q"
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            4
+          ],
+          "expected": [
+            [
+              ".Q..",
+              "...Q",
+              "Q...",
+              "..Q."
+            ],
+            [
+              "..Q.",
+              "Q...",
+              "...Q",
+              ".Q.."
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            2
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            3
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ]
+}

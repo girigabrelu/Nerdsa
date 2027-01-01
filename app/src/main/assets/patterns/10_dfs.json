@@ -1,0 +1,1277 @@
+{
+  "id": "dfs",
+  "number": 10,
+  "name": "DFS",
+  "category": "Tree & Graph",
+  "idea": "Explore as deep as possible down one branch before backtracking. Ideal for tree recursion, flood-filling connected regions, measuring areas, and cloning graphs with a visited map.",
+  "when_to_use": [
+    "Explore every cell of a connected region or every path in a tree.",
+    "Tree depth, root-to-leaf path sums, subtree aggregation.",
+    "Graph cloning or connected-component traversal."
+  ],
+  "template": "def dfs(r, c):\n    if not (0 <= r < R and 0 <= c < C) or g[r][c] != 1:\n        return 0\n    g[r][c] = 0  # mark visited\n    return 1 + dfs(r+1,c) + dfs(r-1,c) + dfs(r,c+1) + dfs(r,c-1)",
+  "dry_run": "Max Area of Island: start DFS at each unvisited 1, sink visited cells to 0, sum 1 + 4 neighbor calls.",
+  "time_complexity": "O(V + E)",
+  "space_complexity": "O(H) or O(V) recursion stack",
+  "problems": [
+    {
+      "id": "lc_104",
+      "lc_number": 104,
+      "title": "Maximum Depth of Binary Tree",
+      "difficulty": "Easy",
+      "statement": "Return the maximum depth of a binary tree — the number of nodes along the longest path from the root down to the farthest leaf.",
+      "examples": [
+        {
+          "input": "root = [3,9,20,null,null,15,7]",
+          "output": "3",
+          "explanation": "Longest path has 3 nodes."
+        }
+      ],
+      "constraints": [
+        "0 <= nodes <= 10,000"
+      ],
+      "hints": [
+        "Base case: empty node has depth 0.",
+        "Recursive case: 1 + max(depth(left), depth(right))."
+      ],
+      "starter_code": "def max_depth(root) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(h)",
+      "mode": "function",
+      "entry_point": "max_depth",
+      "arg_types": [
+        "tree_node"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              null,
+              2
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              null,
+              3,
+              null,
+              4
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              null,
+              2,
+              null,
+              3,
+              null,
+              4,
+              null,
+              5
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              null,
+              4,
+              null,
+              null,
+              5
+            ]
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "lc_112",
+      "lc_number": 112,
+      "title": "Path Sum",
+      "difficulty": "Easy",
+      "statement": "Given a binary tree root and an integer target_sum, return True if there exists a root-to-leaf path whose node values add up to target_sum.",
+      "examples": [
+        {
+          "input": "root = [5,4,8,11,null,13,4,7,2], target_sum = 22",
+          "output": "true",
+          "explanation": "5 + 4 + 11 + 2 = 22."
+        }
+      ],
+      "constraints": [
+        "0 <= nodes <= 5,000"
+      ],
+      "hints": [
+        "Return False immediately when root is None.",
+        "A leaf has both left and right equal to None.",
+        "Subtract root.val as you recurse down."
+      ],
+      "starter_code": "def has_path_sum(root, target_sum: int) -> bool:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(h)",
+      "mode": "function",
+      "entry_point": "has_path_sum",
+      "arg_types": [
+        "tree_node",
+        "int"
+      ],
+      "return_type": "bool",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              5,
+              4,
+              8,
+              11,
+              null,
+              13,
+              4,
+              7,
+              2,
+              null,
+              null,
+              null,
+              1
+            ],
+            22
+          ],
+          "expected": true
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            5
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [],
+            0
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ],
+            2
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2
+            ],
+            1
+          ],
+          "expected": false
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2
+            ],
+            3
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -2,
+              null,
+              -3
+            ],
+            -5
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            7
+          ],
+          "expected": true
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              4,
+              8,
+              11,
+              null,
+              13,
+              4
+            ],
+            26
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "lc_733",
+      "lc_number": 733,
+      "title": "Flood Fill",
+      "difficulty": "Easy",
+      "statement": "Starting at pixel (sr, sc) in a 2D image grid, repaint that pixel and every 4-directionally connected pixel sharing its original color with `color`. Return the updated image.",
+      "examples": [
+        {
+          "input": "image = [[1,1,1],[1,1,0],[1,0,1]], sr=1, sc=1, color=2",
+          "output": "[[2,2,2],[2,2,0],[2,0,1]]",
+          "explanation": "Connected 1s become 2s."
+        }
+      ],
+      "constraints": [
+        "1 <= rows, cols <= 50"
+      ],
+      "hints": [
+        "Guard against orig_color == color to avoid infinite recursion.",
+        "Recurse in 4 directions while cell matches orig_color."
+      ],
+      "starter_code": "def flood_fill(image: list[list[int]], sr: int, sc: int, color: int) -> list[list[int]]:\n    pass\n",
+      "expected_time": "O(R * C)",
+      "expected_space": "O(R * C)",
+      "mode": "function",
+      "entry_point": "flood_fill",
+      "arg_types": [
+        "list",
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ]
+            ],
+            1,
+            1,
+            2
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            0,
+            0,
+            0
+          ],
+          "expected": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            1,
+            1,
+            1
+          ],
+          "expected": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ]
+            ],
+            0,
+            0,
+            5
+          ],
+          "expected": [
+            [
+              5
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            0,
+            0,
+            9
+          ],
+          "expected": [
+            [
+              9,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                3,
+                3,
+                3
+              ],
+              [
+                3,
+                1,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ],
+            1,
+            1,
+            7
+          ],
+          "expected": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              7,
+              3
+            ],
+            [
+              3,
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                3,
+                3,
+                3
+              ],
+              [
+                3,
+                1,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ],
+            0,
+            0,
+            7
+          ],
+          "expected": [
+            [
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              1,
+              7
+            ],
+            [
+              7,
+              7,
+              7
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ]
+            ],
+            0,
+            0,
+            2
+          ],
+          "expected": [
+            [
+              2,
+              2,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                0
+              ],
+              [
+                1
+              ]
+            ],
+            0,
+            0,
+            4
+          ],
+          "expected": [
+            [
+              4
+            ],
+            [
+              4
+            ],
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            1,
+            0,
+            3
+          ],
+          "expected": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_695",
+      "lc_number": 695,
+      "title": "Max Area of Island",
+      "difficulty": "Medium",
+      "statement": "Given a binary grid of 1s (land) and 0s (water), return the area (cell count) of the largest 4-directionally connected island, or 0 if no land exists.",
+      "examples": [
+        {
+          "input": "grid = [[0,1,1],[0,1,0],[1,0,0]]",
+          "output": "3",
+          "explanation": "Top-right L-shape has 3 cells."
+        }
+      ],
+      "constraints": [
+        "1 <= rows, cols <= 50"
+      ],
+      "hints": [
+        "Run DFS from each cell containing 1.",
+        "Set visited cells to 0 so they are counted only once.",
+        "Return max area found across all starts."
+      ],
+      "starter_code": "def max_area_of_island(grid: list[list[int]]) -> int:\n    pass\n",
+      "expected_time": "O(R * C)",
+      "expected_space": "O(R * C)",
+      "mode": "function",
+      "entry_point": "max_area_of_island",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0
+              ]
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                0
+              ],
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_133",
+      "lc_number": 133,
+      "title": "Clone Graph",
+      "difficulty": "Medium",
+      "statement": "Given a reference node in a connected undirected graph, return a deep copy (clone) of the graph where every node is a brand new Node object preserving all neighbor links. Return None for an empty graph.",
+      "examples": [
+        {
+          "input": "adj_list = [[2,4],[1,3],[2,4],[1,3]]",
+          "output": "[[2,4],[1,3],[2,4],[1,3]]",
+          "explanation": "4-node cycle deep-copied."
+        }
+      ],
+      "constraints": [
+        "0 <= nodes <= 100",
+        "No self-loops or duplicate edges."
+      ],
+      "hints": [
+        "Use a dictionary mapping original_node -> cloned_node.",
+        "Create and store the clone BEFORE recursing into neighbors to break cycles.",
+        "Return clones[node]."
+      ],
+      "starter_code": "# class Node:\n#     def __init__(self, val=0, neighbors=None):\n#         self.val = val\n#         self.neighbors = neighbors if neighbors is not None else []\n\ndef clone_graph(node):\n    pass\n",
+      "expected_time": "O(V + E)",
+      "expected_space": "O(V)",
+      "mode": "function",
+      "entry_point": "clone_graph",
+      "arg_types": [
+        "graph_node"
+      ],
+      "return_type": "graph_node",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              [
+                2,
+                4
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              []
+            ]
+          ],
+          "expected": [
+            []
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2
+              ],
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                3,
+                4
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                3,
+                5
+              ],
+              [
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              3,
+              5
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2,
+                3,
+                4
+              ],
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                1,
+                2,
+                4
+              ],
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              [
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

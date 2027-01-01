@@ -1,0 +1,697 @@
+{
+  "id": "bit_manipulation",
+  "number": 19,
+  "name": "Bit Manipulation",
+  "category": "Most Asked",
+  "idea": "Exploit binary properties: XOR cancels equal pairs (x ^ x == 0), `n & (n - 1)` clears the lowest set bit, and shifts inspect or build 32-bit values in O(1) extra space.",
+  "when_to_use": [
+    "'Every element appears twice except one.'",
+    "Counting set bits, checking powers of two, reversing bits.",
+    "Strict O(1) extra space with integers."
+  ],
+  "template": "ans = 0\nfor x in nums:\n    ans ^= x  # pairs cancel\n\ndef count_bits(n):\n    c = 0\n    while n:\n        n &= n - 1  # clear lowest 1-bit\n        c += 1\n    return c",
+  "dry_run": "[4, 1, 2, 1, 2]: 4 ^ 1 ^ 2 ^ 1 ^ 2 = 4.",
+  "time_complexity": "O(n) or O(number of bits)",
+  "space_complexity": "O(1)",
+  "problems": [
+    {
+      "id": "lc_136",
+      "lc_number": 136,
+      "title": "Single Number",
+      "difficulty": "Easy",
+      "statement": "Every integer in nums appears exactly twice except one element that appears once. Find that single element in O(n) time and O(1) extra space.",
+      "examples": [
+        {
+          "input": "nums = [4,1,2,1,2]",
+          "output": "4",
+          "explanation": "Pairs cancel via XOR."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 30,000"
+      ],
+      "hints": [
+        "XOR is commutative and associative, with x ^ x = 0 and x ^ 0 = x."
+      ],
+      "starter_code": "def single_number(nums: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "single_number",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              4,
+              1,
+              2,
+              1,
+              2
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              2,
+              2,
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -1,
+              -1,
+              -2
+            ]
+          ],
+          "expected": -2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              7,
+              3,
+              5,
+              3,
+              7
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              10,
+              20,
+              30,
+              20,
+              10
+            ]
+          ],
+          "expected": 30
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              99,
+              0,
+              99
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              4,
+              3,
+              2,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              -5,
+              10,
+              -5
+            ]
+          ],
+          "expected": 10
+        }
+      ]
+    },
+    {
+      "id": "lc_191",
+      "lc_number": 191,
+      "title": "Number of 1 Bits",
+      "difficulty": "Easy",
+      "statement": "Given a non-negative integer n, return its Hamming weight — the count of set bits (1s) in its binary representation.",
+      "examples": [
+        {
+          "input": "n = 11",
+          "output": "3",
+          "explanation": "11 is 1011 in binary (three 1s)."
+        }
+      ],
+      "constraints": [
+        "0 <= n <= 2^31 - 1"
+      ],
+      "hints": [
+        "Repeatedly execute n &= n - 1 and increment a counter until n == 0."
+      ],
+      "starter_code": "def hamming_weight(n: int) -> int:\n    pass\n",
+      "expected_time": "O(set bits)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "hamming_weight",
+      "arg_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            11
+          ],
+          "expected": 3
+        },
+        {
+          "sample": true,
+          "args": [
+            128
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            7
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            15
+          ],
+          "expected": 4
+        },
+        {
+          "sample": false,
+          "args": [
+            255
+          ],
+          "expected": 8
+        },
+        {
+          "sample": false,
+          "args": [
+            1023
+          ],
+          "expected": 10
+        },
+        {
+          "sample": false,
+          "args": [
+            2147483645
+          ],
+          "expected": 30
+        },
+        {
+          "sample": false,
+          "args": [
+            42
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lc_338",
+      "lc_number": 338,
+      "title": "Counting Bits",
+      "difficulty": "Easy",
+      "statement": "Given a non-negative integer n, return a list ans of length n + 1 where ans[i] is the number of 1-bits in i.",
+      "examples": [
+        {
+          "input": "n = 5",
+          "output": "[0,1,1,2,1,2]",
+          "explanation": "0, 1, 10, 11, 100, 101."
+        }
+      ],
+      "constraints": [
+        "0 <= n <= 100,000"
+      ],
+      "hints": [
+        "Reuse earlier results: dp[i] = dp[i >> 1] + (i & 1)."
+      ],
+      "starter_code": "def count_bits(n: int) -> list[int]:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(n)",
+      "mode": "function",
+      "entry_point": "count_bits",
+      "arg_types": [
+        "int"
+      ],
+      "return_type": "list",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            5
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sample": true,
+          "args": [
+            2
+          ],
+          "expected": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            0
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            1
+          ],
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            3
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            4
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            7
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            8
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3,
+            1
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            10
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "sample": false,
+          "args": [
+            16
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            2,
+            3,
+            3,
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lc_268",
+      "lc_number": 268,
+      "title": "Missing Number",
+      "difficulty": "Easy",
+      "statement": "Given n distinct numbers drawn from the range [0, n], return the single number from that range that is missing.",
+      "examples": [
+        {
+          "input": "nums = [3,0,1]",
+          "output": "2",
+          "explanation": "Range [0..3] is missing 2."
+        }
+      ],
+      "constraints": [
+        "1 <= len(nums) <= 10,000"
+      ],
+      "hints": [
+        "XOR all indices 0..n with all elements in nums — everything cancels except the missing number."
+      ],
+      "starter_code": "def missing_number(nums: list[int]) -> int:\n    pass\n",
+      "expected_time": "O(n)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "missing_number",
+      "arg_types": [
+        "list"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": true,
+          "args": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              9,
+              6,
+              4,
+              2,
+              3,
+              5,
+              7,
+              0,
+              1
+            ]
+          ],
+          "expected": 8
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              0,
+              2
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              4,
+              2,
+              1,
+              0
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "sample": false,
+          "args": [
+            [
+              5,
+              3,
+              2,
+              1,
+              0
+            ]
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "lc_190",
+      "lc_number": 190,
+      "title": "Reverse Bits",
+      "difficulty": "Easy",
+      "statement": "Reverse the bits of a given 32-bit unsigned integer n and return the resulting unsigned integer.",
+      "examples": [
+        {
+          "input": "n = 43261596",
+          "output": "964176192",
+          "explanation": "All 32 bits reversed end-to-end."
+        }
+      ],
+      "constraints": [
+        "0 <= n <= 2^32 - 1"
+      ],
+      "hints": [
+        "Loop 32 times: shift res left by 1, OR with (n & 1), shift n right by 1."
+      ],
+      "starter_code": "def reverse_bits(n: int) -> int:\n    pass\n",
+      "expected_time": "O(1)",
+      "expected_space": "O(1)",
+      "mode": "function",
+      "entry_point": "reverse_bits",
+      "arg_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "compare_mode": "exact",
+      "tests": [
+        {
+          "sample": true,
+          "args": [
+            43261596
+          ],
+          "expected": 964176192
+        },
+        {
+          "sample": true,
+          "args": [
+            4294967293
+          ],
+          "expected": 3221225471
+        },
+        {
+          "sample": false,
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "sample": false,
+          "args": [
+            1
+          ],
+          "expected": 2147483648
+        },
+        {
+          "sample": false,
+          "args": [
+            2
+          ],
+          "expected": 1073741824
+        },
+        {
+          "sample": false,
+          "args": [
+            2147483648
+          ],
+          "expected": 1
+        },
+        {
+          "sample": false,
+          "args": [
+            4294967295
+          ],
+          "expected": 4294967295
+        },
+        {
+          "sample": false,
+          "args": [
+            255
+          ],
+          "expected": 4278190080
+        },
+        {
+          "sample": false,
+          "args": [
+            15
+          ],
+          "expected": 4026531840
+        },
+        {
+          "sample": false,
+          "args": [
+            3
+          ],
+          "expected": 3221225472
+        }
+      ]
+    }
+  ]
+}
