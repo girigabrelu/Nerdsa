@@ -1,0 +1,38 @@
+# Gradle & build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local machine configuration & signing
+local.properties
+*.jks
+*.keystore
+*.pepk
+*.env
+google-services.json
+
+# Built binaries
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & OS files
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.log
