@@ -1,58 +1,129 @@
+<div align="center">
+  <img src="app/src/main/res/drawable/nerpy_body.png" alt="Nerdsa mascot" width="220">
+
 # Nerdsa
 
-An offline Android application for learning **20 DSA patterns** and solving **100 coding problems** in **on-device Python** — no login, no backend, and no internet connection required at runtime.
+### Master data structures and algorithms in Python, entirely offline.
 
-## Features
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-- **20 DSA Patterns · 100 Problems:** Structured pattern explanations (core idea, when to use, template, dry run, complexity) with 5 curated problems per pattern and **1,004+ verified tests** (including edge cases).
-- **Custom Python Code Editor:** Auto-indentation, smart Backspace dedent, bracket/quote pairing, syntax highlighting, line numbers, and a keyboard-docked coding toolbar with shortcut symbols.
-- **Offline Python Execution:** Powered by **Chaquopy (Python 3.12)** running inside an isolated `:python_runner` service so infinite loops can be stopped safely without crashing the app.
-- **Sample & Hidden Test Judging:** Supports order-independent outputs, in-place edits, linked lists, and trees. Reports `Accepted`, `Wrong Answer`, `Runtime Error`, and `Time Limit Exceeded` with measured runtime and memory.
-- **Free Python Playground:** Write and run arbitrary Python snippets with custom stdin and an output console.
-- **Progress, Heatmap & Streaks:** Tracks solved problems, saved code drafts, submission history, and daily practice streaks with a GitHub-style **Practice Activity** heatmap backed by Room.
-- **Personalized Daily Reminders:** Offline `AlarmManager`-based notifications using your onboarding name, skipping today once you solve a problem and surviving reboots/time-zone changes.
-- **Offline Bundled Typography:** Static **Inter** (`400`/`500`/`600`/`700`) for UI reading comfort and **JetBrains Mono** (`400`/`500`/`700`) exclusively for code, I/O, and console output.
+</div>
+
+Nerdsa is a focused Android learning app for developing DSA problem-solving skills through curated patterns, guided explanations, Python coding practice, and local progress tracking.
+
+No account. No backend. No internet required at runtime.
+
+## What You Get
+
+| | |
+|---|---|
+| **20 DSA patterns** | Learn each pattern through a clear idea, use cases, template, complexity analysis, and dry run. |
+| **100 curated problems** | Practice five problems for every pattern, from fundamentals to advanced variations. |
+| **On-device judging** | Run Python solutions against sample and hidden tests inside the app. |
+| **Professional code editor** | Use line numbers, syntax highlighting, smart indentation, bracket pairing, and shortcut controls. |
+| **Personal progress tracking** | Monitor streaks, solved problems, submission history, saved drafts, and daily activity. |
+| **Python playground** | Experiment with arbitrary Python code and custom standard input. |
+| **Private by design** | Your learning data stays on the device, with no login or network dependency. |
+
+## Learning Experience
+
+- Start with a pattern overview and understand when it applies.
+- Study the reusable approach and time/space complexity.
+- Follow a dry run before implementing your solution.
+- Write Python in a purpose-built editor.
+- Validate against bundled sample and edge test cases.
+- Review submission outcomes, runtime, and memory usage.
+- Build consistency with streaks and practice activity.
+
+## Judge Results
+
+| Result | Meaning |
+|---|---|
+| `Accepted` | Your solution produced the correct output for all tests. |
+| `Wrong Answer` | The solution ran successfully but returned an incorrect result. |
+| `Runtime Error` | The solution raised an exception or stopped with an execution error. |
+| `Time Limit Exceeded` | The solution did not finish within the allowed execution time. |
+
+The judge supports order-independent output, in-place edits, linked lists, trees, and isolated problem execution.
 
 ## Tech Stack
 
-- **Language & UI:** Kotlin, Jetpack Compose, Material 3
-- **Persistence:** Room (SQLite, v2 with migration) & Jetpack DataStore
-- **On-device Python:** Chaquopy 16.1.0 (Python 3.12)
-- **Scheduling:** `AlarmManager` + `BroadcastReceiver` (legacy WorkManager cleanup included)
-- **Package Name:** `com.nerpy.dsa`
-- **Targets:** `minSdk = 26`, `compileSdk = 35`, `targetSdk = 35`
+| Area | Technology |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose, Material 3 |
+| Persistence | Room 2.6.1, Jetpack DataStore |
+| Python runtime | Chaquopy 16.1.0, Python 3.12 |
+| Scheduling | AlarmManager, BroadcastReceiver |
+| Build targets | Android SDK 35, minimum SDK 26 |
+| Package | `com.nerpy.dsa` |
+
+Python executes in a separate `:python_runner` process, allowing long-running or infinite-loop solutions to be stopped without terminating the app.
 
 ## Project Structure
 
 ```text
 app/src/main/
-├── assets/patterns/      # 20 DSA pattern JSON files + index.json (100 problems)
+├── assets/patterns/      # 20 pattern files and 100 problem definitions
 ├── java/com/nerpy/dsa/
-│   ├── data/             # Room DB, DAOs, models, repositories, DataStore, greetings
-│   ├── reminder/         # AlarmManager scheduler, receivers, legacy worker
-│   ├── runner/           # Isolated :python_runner service and client
+│   ├── data/             # Room database, repositories, models, preferences
+│   ├── reminder/         # Offline reminder scheduling and receivers
+│   ├── runner/           # Python service and Android runner client
 │   └── ui/
-│       ├── components/   # Python editor, edit engine, test cases, result card, heatmap
+│       ├── components/   # Editor, test cases, result card, activity views
 │       ├── navigation/   # Compose navigation graph
-│       ├── screens/      # Home, Onboarding, Patterns, PatternDetail, Problem, Playground, Settings
-│       └── theme/        # Material 3 light color scheme and Inter / JetBrains Mono typography
-├── python/               # dsa_types.py and judge.py executed by Chaquopy
-└── res/                  # Icons, splash mascot assets, bundled TTF fonts, XML themes/strings
-tools/                    # Host-side content generation and reference-solution verification scripts
+│       ├── screens/      # Home, patterns, problems, playground, settings
+│       └── theme/        # Material 3 theme and bundled typography
+├── python/               # On-device Python judge and data structures
+└── res/                  # Mascot assets, launcher icons, fonts, and resources
+
+tools/
+├── build_all_patterns.py
+├── gen_*.py
+├── verify_content.py
+└── reference_solutions/
 ```
 
-## Build & Test
+## Development
 
-Ensure you have the Android SDK (`compileSdk = 35`) and Java 17/21 installed, plus a `local.properties` pointing to your `sdk.dir`:
+### Requirements
+
+- Android SDK 35
+- Java 17 or newer
+- A `local.properties` file containing `sdk.dir=<Android SDK path>`
+
+### Build
 
 ```bash
-gradle assembleDebug testDebugUnitTest --no-daemon
+./gradlew assembleDebug --no-daemon
 ```
 
-Verify all 20 pattern JSON assets against the host-side reference solutions:
+### Run tests
+
+```bash
+./gradlew testDebugUnitTest --no-daemon
+```
+
+### Verify pattern content
+
+Reference solutions are used only in host-side verification and are not packaged in the APK.
 
 ```bash
 python3 tools/verify_content.py
 ```
 
-*(Reference solutions live strictly in `tools/reference_solutions/` and are never packaged inside the APK.)*
+## Contributing
+
+Contributions are welcome. Before submitting a change, please:
+
+1. Keep the implementation consistent with the existing Kotlin and Compose architecture.
+2. Add or update focused unit tests when behavior changes.
+3. Run the relevant Gradle tests and content verification.
+4. Use clear commit messages and concise pull request descriptions.
+
+## License
+
+License details have not been added to this repository yet.
