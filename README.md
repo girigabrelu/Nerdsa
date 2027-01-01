@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="app/src/main/res/drawable/nerpy_body.png" alt="Nerdsa mascot" width="220">
+  <img src="app/src/main/res/drawable-nodpi/ic_launcher_foreground.png" alt="Nerdsa mascot" width="220">
 
 # Nerdsa
 
