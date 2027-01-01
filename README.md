@@ -1,6 +1,3 @@
-<div align="center">
-  <img src="app/src/main/res/drawable/nerpy.png" alt="Nerdsa mascot" width="220">
-
 # Nerdsa
 
 ### Master data structures and algorithms in Python, entirely offline.
