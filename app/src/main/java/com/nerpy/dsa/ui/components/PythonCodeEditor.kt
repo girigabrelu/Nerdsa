@@ -1,5 +1,6 @@
 package com.nerpy.dsa.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,10 +9,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -20,18 +25,27 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import com.nerpy.dsa.ui.theme.JetBrainsMonoFontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,9 +53,12 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nerpy.dsa.ui.theme.JetBrainsMonoFontFamily
+import kotlinx.coroutines.delay
 import com.nerpy.dsa.ui.theme.NerpyBorder
 import com.nerpy.dsa.ui.theme.NerpyCodeBg
 import com.nerpy.dsa.ui.theme.NerpyCodeGutter
@@ -234,6 +251,7 @@ fun CodingKeyboardToolbar(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PythonCodeEditor(
     value: TextFieldValue,
@@ -246,11 +264,100 @@ fun PythonCodeEditor(
 ) {
     val transformation = remember { PythonSyntaxTransformation() }
     val horizontalScroll = rememberScrollState()
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val density = LocalDensity.current
+
+    var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var viewportWidthPx by remember { mutableIntStateOf(0) }
+    var isFocused by remember { mutableStateOf(false) }
+
+    // Track last state that triggered auto-scroll so manual scrolling never pulls the view back
+    var lastAutoText by remember { mutableStateOf(value.text) }
+    var lastAutoCursor by remember { mutableIntStateOf(value.selection.end) }
+    var wasImeVisible by remember { mutableStateOf(false) }
+
+    val imeBottomPx = WindowInsets.ime.getBottom(density)
+    val isImeVisible = imeBottomPx > 0
+    val lineHeightSp = 21.sp
+    val lineHeightPx = with(density) { lineHeightSp.toPx() }
+    val horizontalMarginPx = with(density) { 28.dp.toPx() }
+
     val lineCount = remember(value.text) {
         maxOf(1, value.text.count { it == '\n' } + 1)
     }
     val activeLine = remember(value.text, value.selection.start) {
         PythonEditEngine.activeLineIndex(value.text, value.selection.start)
+    }
+
+    val sharedLineStyle = remember {
+        LineHeightStyle(
+            alignment = LineHeightStyle.Alignment.Center,
+            trim = LineHeightStyle.Trim.None
+        )
+    }
+    val sharedPlatformStyle = remember {
+        PlatformTextStyle(includeFontPadding = false)
+    }
+
+    // Re-check cursor visibility when text/cursor changes or when the keyboard opens while focused.
+    // Intentionally NOT keyed on scrollState.value so manual scrolling is never overridden.
+    LaunchedEffect(value.text, value.selection.end, isImeVisible, isFocused, textLayoutResult) {
+        if (readOnly || !isFocused) {
+            wasImeVisible = isImeVisible
+            return@LaunchedEffect
+        }
+        val layout = textLayoutResult ?: return@LaunchedEffect
+        val imeJustOpened = isImeVisible && !wasImeVisible
+        wasImeVisible = isImeVisible
+
+        val cursorOffset = value.selection.end.coerceIn(0, value.text.length)
+        if (!EditorScrollLogic.shouldAutoScroll(
+                previousText = lastAutoText,
+                previousCursorOffset = lastAutoCursor,
+                newText = value.text,
+                newCursorOffset = cursorOffset,
+                imeJustOpened = imeJustOpened
+            )
+        ) {
+            return@LaunchedEffect
+        }
+
+        lastAutoText = value.text
+        lastAutoCursor = cursorOffset
+
+        if (imeJustOpened) {
+            // Allow IME animation / adjustResize inset layout to settle before bringing cursor into view
+            delay(100)
+        }
+        withFrameNanos { }
+
+        val freshLayout = textLayoutResult ?: layout
+        val safeOffset = cursorOffset.coerceIn(0, freshLayout.layoutInput.text.length)
+        val cursorRect = freshLayout.getCursorRect(safeOffset)
+
+        // 1. Horizontal scroll so cursor stays clear of the right/left edge
+        val targetH = EditorScrollLogic.computeHorizontalScrollTarget(
+            cursorLeftPx = cursorRect.left,
+            cursorRightPx = cursorRect.right,
+            currentScrollPx = horizontalScroll.value,
+            viewportWidthPx = viewportWidthPx,
+            maxScrollPx = horizontalScroll.maxValue,
+            horizontalMarginPx = horizontalMarginPx
+        )
+        if (targetH != horizontalScroll.value) {
+            horizontalScroll.scrollTo(targetH)
+        }
+
+        // 2. Vertical scroll (outer or internal verticalScroll) with 1 full line of margin
+        val expandedRect = EditorScrollLogic.computeVerticalBringIntoViewRect(
+            cursorLeftPx = cursorRect.left,
+            cursorTopPx = cursorRect.top,
+            cursorRightPx = cursorRect.right,
+            cursorBottomPx = cursorRect.bottom,
+            verticalMarginPx = lineHeightPx,
+            horizontalMarginPx = horizontalMarginPx
+        )
+        bringIntoViewRequester.bringIntoView(expandedRect)
     }
 
     // FIX: Only attach internal verticalScroll when maxHeight is explicitly bounded.
@@ -278,7 +385,7 @@ fun PythonCodeEditor(
                 .then(containerModifier)
                 .background(NerpyCodeBg)
         ) {
-            // Line-number gutter
+            // Line-number gutter — shares exact lineHeight and PlatformTextStyle with code field
             Column(
                 modifier = Modifier
                     .background(NerpyCodeGutter)
@@ -289,19 +396,24 @@ fun PythonCodeEditor(
                     val isActive = !readOnly && line == activeLine
                     Text(
                         text = (line + 1).toString(),
-                        color = if (isActive) NerpyPrimary else NerpyTextSecondary.copy(alpha = 0.65f),
-                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 13.sp,
-                        lineHeight = 21.sp,
-                        fontFamily = JetBrainsMonoFontFamily
+                        style = TextStyle(
+                            color = if (isActive) NerpyPrimary else NerpyTextSecondary.copy(alpha = 0.65f),
+                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 13.sp,
+                            lineHeight = lineHeightSp,
+                            fontFamily = JetBrainsMonoFontFamily,
+                            platformStyle = sharedPlatformStyle,
+                            lineHeightStyle = sharedLineStyle
+                        )
                     )
                 }
             }
 
-            // Code editing canvas with smart PythonEditEngine + IME settings
+            // Code editing canvas with smart PythonEditEngine + IME settings + auto-scroll
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .onSizeChanged { size -> viewportWidthPx = size.width }
                     .horizontalScroll(horizontalScroll)
                     .padding(start = 10.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
             ) {
@@ -313,11 +425,14 @@ fun PythonCodeEditor(
                         }
                     },
                     readOnly = readOnly,
+                    onTextLayout = { layout -> textLayoutResult = layout },
                     textStyle = TextStyle(
                         color = NerpyTextPrimary,
                         fontSize = 13.5.sp,
-                        lineHeight = 21.sp,
-                        fontFamily = JetBrainsMonoFontFamily
+                        lineHeight = lineHeightSp,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        platformStyle = sharedPlatformStyle,
+                        lineHeightStyle = sharedLineStyle
                     ),
                     cursorBrush = SolidColor(NerpyPrimary),
                     visualTransformation = transformation,
@@ -327,9 +442,13 @@ fun PythonCodeEditor(
                         keyboardType = KeyboardType.Ascii
                     ),
                     modifier = Modifier
+                        .bringIntoViewRequester(bringIntoViewRequester)
                         .widthIn(min = 280.dp)
                         .heightIn(min = (minHeight - 24.dp).coerceAtLeast(100.dp))
-                        .onFocusChanged { state -> onFocusChanged(state.isFocused) }
+                        .onFocusChanged { state ->
+                            isFocused = state.isFocused
+                            onFocusChanged(state.isFocused)
+                        }
                 )
             }
         }

@@ -244,16 +244,20 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Display Name", color = NerpyTextSecondary, fontSize = 12.sp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Display Name",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NerpyTextSecondary
+                        )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = prefs.userName.ifBlank { "Not set" },
-                            color = NerpyTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
+                            style = MaterialTheme.typography.titleMedium,
+                            color = NerpyTextPrimary
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Icon(Icons.Rounded.Edit, contentDescription = "Edit name", tint = NerpyPrimary)
                 }
             }
@@ -271,14 +275,19 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.Notifications, contentDescription = null, tint = NerpyPrimary)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Daily Practice Reminder", color = NerpyTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(
+                                text = "Daily Practice Reminder",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = NerpyTextPrimary
+                            )
                             Text(
                                 text = "Skipped automatically if you already practiced today",
-                                color = NerpyTextSecondary,
-                                fontSize = 12.sp
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NerpyTextSecondary
                             )
                         }
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Switch(
                         checked = prefs.reminderEnabled,
                         onCheckedChange = { enabled ->
@@ -327,19 +336,32 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Icon(Icons.Rounded.Schedule, contentDescription = null, tint = NerpyPrimary)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Reminder Time", color = NerpyTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                            Text("Reschedules automatically after restart", color = NerpyTextSecondary, fontSize = 12.sp)
+                            Text(
+                                text = "Reminder Time",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = NerpyTextPrimary
+                            )
+                            Text(
+                                text = "Reschedules automatically after restart",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NerpyTextSecondary
+                            )
                         }
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "%02d:%02d".format(prefs.reminderHour, prefs.reminderMinute),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = NerpyPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
@@ -352,12 +374,19 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Notification Permission", color = NerpyTextSecondary, fontSize = 13.sp)
+                    Text(
+                        text = "Notification Permission",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = NerpyTextSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = if (osNotificationsGranted) "Allowed" else "Not granted",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = if (osNotificationsGranted) NerpyMint else NerpyCoral,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -373,10 +402,21 @@ fun SettingsScreen(
                     Icon(Icons.Rounded.Info, contentDescription = null, tint = NerpyTextSecondary)
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Nerdsa", color = NerpyTextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text("Package: ${BuildConfig.APPLICATION_ID}", color = NerpyTextSecondary, fontSize = 12.5.sp)
-                        Text("Version: ${BuildConfig.VERSION_NAME}", color = NerpyTextSecondary, fontSize = 12.5.sp)
-                        Text("100% offline Python DSA practice · No backend or login", color = NerpyTextSecondary, fontSize = 12.sp)
+                        Text(
+                            text = "Nerdsa",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = NerpyTextPrimary
+                        )
+                        Text(
+                            text = "Version: ${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NerpyTextSecondary
+                        )
+                        Text(
+                            text = "100% offline Python DSA practice · No backend or login",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NerpyTextSecondary
+                        )
                     }
                 }
             }
