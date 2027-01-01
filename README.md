@@ -1,4 +1,7 @@
-<img width="1704" height="1708" alt="1000107917" src="https://github.com/user-attachments/assets/c2c9ca8f-0282-4ea2-8c39-d98268b1d309" />
+<div align="center">
+  <img width="120" alt="Nerdsa icon" src="https://github.com/user-attachments/assets/c2c9ca8f-0282-4ea2-8c39-d98268b1d309" />
+</div>
+
 # Nerdsa
 
 ### Master data structures and algorithms in Python, entirely offline.
@@ -7,8 +10,6 @@
 [![Language](https://img.shields.io/badge/Language-Kotlin-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-
-</div>
 
 Nerdsa is a focused Android learning app for developing DSA problem-solving skills through curated patterns, guided explanations, Python coding practice, and local progress tracking.
 
