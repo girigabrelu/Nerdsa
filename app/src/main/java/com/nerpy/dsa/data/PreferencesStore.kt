@@ -30,9 +30,12 @@ data class UserPreferences(
     val avatarType: String = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN,
     val avatarId: String = ProfileStatsCalculator.DEFAULT_AVATAR_ID,
     val customAvatarPath: String? = null,
-    val googleBackupConnected: Boolean = false,
-    val lastBackupAtMs: Long = 0L,
-    val googleBackupFileId: String? = null
+    val userDob: String = "",
+    val userCollege: String = "",
+    val userBranch: String = "",
+    val profileCompleted: Boolean = false,
+    val authMode: String = "guest", // "guest" | "firebase"
+    val lastSyncAtMs: Long = 0L
 )
 
 class PreferencesStore(context: Context) {
@@ -53,9 +56,12 @@ class PreferencesStore(context: Context) {
             avatarType = prefs[KEY_AVATAR_TYPE] ?: ProfileStatsCalculator.AVATAR_TYPE_BUILTIN,
             avatarId = prefs[KEY_AVATAR_ID] ?: ProfileStatsCalculator.DEFAULT_AVATAR_ID,
             customAvatarPath = prefs[KEY_CUSTOM_AVATAR_PATH],
-            googleBackupConnected = prefs[KEY_GOOGLE_BACKUP_CONNECTED] ?: false,
-            lastBackupAtMs = prefs[KEY_LAST_BACKUP_AT_MS]?.toLongOrNull() ?: 0L,
-            googleBackupFileId = prefs[KEY_GOOGLE_BACKUP_FILE_ID]
+            userDob = prefs[KEY_USER_DOB].orEmpty(),
+            userCollege = prefs[KEY_USER_COLLEGE].orEmpty(),
+            userBranch = prefs[KEY_USER_BRANCH].orEmpty(),
+            profileCompleted = prefs[KEY_PROFILE_COMPLETED] ?: false,
+            authMode = prefs[KEY_AUTH_MODE] ?: "guest",
+            lastSyncAtMs = prefs[KEY_LAST_SYNC_AT_MS]?.toLongOrNull() ?: 0L
         )
     }
 
@@ -69,6 +75,28 @@ class PreferencesStore(context: Context) {
                 prefs[KEY_JOINED_DATE_ISO] = todayIso()
             }
             if (markOnboardingComplete) {
+                prefs[KEY_ONBOARDING_COMPLETED] = true
+            }
+        }
+    }
+
+    suspend fun setStudentProfile(
+        name: String,
+        dob: String,
+        college: String,
+        branch: String,
+        markCompleted: Boolean = true
+    ) {
+        dataStore.edit { prefs ->
+            prefs[KEY_USER_NAME] = name.trim()
+            prefs[KEY_USER_DOB] = dob.trim()
+            prefs[KEY_USER_COLLEGE] = college.trim()
+            prefs[KEY_USER_BRANCH] = branch.trim()
+            if (prefs[KEY_JOINED_DATE_ISO].isNullOrBlank()) {
+                prefs[KEY_JOINED_DATE_ISO] = todayIso()
+            }
+            if (markCompleted) {
+                prefs[KEY_PROFILE_COMPLETED] = true
                 prefs[KEY_ONBOARDING_COMPLETED] = true
             }
         }
@@ -151,42 +179,34 @@ class PreferencesStore(context: Context) {
         }
     }
 
-    suspend fun setGoogleBackupConnected(connected: Boolean) {
+    suspend fun setAuthMode(mode: String) {
         dataStore.edit { prefs ->
-            prefs[KEY_GOOGLE_BACKUP_CONNECTED] = connected
+            prefs[KEY_AUTH_MODE] = mode
         }
     }
 
-    suspend fun setGoogleBackupState(fileId: String?, lastBackupAtMs: Long) {
+    suspend fun setLastSyncAtMs(timestampMs: Long) {
         dataStore.edit { prefs ->
-            if (fileId.isNullOrBlank()) {
-                prefs.remove(KEY_GOOGLE_BACKUP_FILE_ID)
+            if (timestampMs <= 0L) {
+                prefs.remove(KEY_LAST_SYNC_AT_MS)
             } else {
-                prefs[KEY_GOOGLE_BACKUP_FILE_ID] = fileId
+                prefs[KEY_LAST_SYNC_AT_MS] = timestampMs.toString()
             }
-            prefs[KEY_LAST_BACKUP_AT_MS] = lastBackupAtMs.toString()
         }
     }
 
-    suspend fun clearGoogleBackupConnection() {
+    suspend fun applyRestoredSettings(settings: com.nerpy.dsa.firebase.BackupSettings) {
         dataStore.edit { prefs ->
-            prefs[KEY_GOOGLE_BACKUP_CONNECTED] = false
-            prefs.remove(KEY_GOOGLE_BACKUP_FILE_ID)
-            prefs.remove(KEY_LAST_BACKUP_AT_MS)
-        }
-    }
-
-    suspend fun applyRestoredSettings(settings: com.nerpy.dsa.backup.BackupSettings) {
-        dataStore.edit { prefs ->
-            if (settings.userName.isNotBlank()) {
-                prefs[KEY_USER_NAME] = settings.userName
-            }
+            if (settings.userName.isNotBlank()) prefs[KEY_USER_NAME] = settings.userName
+            if (settings.userDob.isNotBlank()) prefs[KEY_USER_DOB] = settings.userDob
+            if (settings.userCollege.isNotBlank()) prefs[KEY_USER_COLLEGE] = settings.userCollege
+            if (settings.userBranch.isNotBlank()) prefs[KEY_USER_BRANCH] = settings.userBranch
+            if (settings.profileCompleted) prefs[KEY_PROFILE_COMPLETED] = true
             prefs[KEY_ONBOARDING_COMPLETED] = true
             prefs[KEY_USER_BIO] = ProfileStatsCalculator.sanitizeBio(settings.userBio)
             if (settings.joinedDateIso.isNotBlank()) {
                 prefs[KEY_JOINED_DATE_ISO] = settings.joinedDateIso
             }
-            // Custom device photos are not uploaded; gracefully keep built-in avatar ID
             prefs[KEY_AVATAR_TYPE] = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN
             prefs[KEY_AVATAR_ID] = settings.avatarId.ifBlank { ProfileStatsCalculator.DEFAULT_AVATAR_ID }
             prefs.remove(KEY_CUSTOM_AVATAR_PATH)
@@ -216,9 +236,12 @@ class PreferencesStore(context: Context) {
         private val KEY_AVATAR_TYPE = stringPreferencesKey("avatar_type")
         private val KEY_AVATAR_ID = stringPreferencesKey("avatar_id")
         private val KEY_CUSTOM_AVATAR_PATH = stringPreferencesKey("custom_avatar_path")
-        private val KEY_GOOGLE_BACKUP_CONNECTED = booleanPreferencesKey("google_backup_connected")
-        private val KEY_LAST_BACKUP_AT_MS = stringPreferencesKey("last_backup_at_ms")
-        private val KEY_GOOGLE_BACKUP_FILE_ID = stringPreferencesKey("google_backup_file_id")
+        private val KEY_USER_DOB = stringPreferencesKey("user_dob")
+        private val KEY_USER_COLLEGE = stringPreferencesKey("user_college")
+        private val KEY_USER_BRANCH = stringPreferencesKey("user_branch")
+        private val KEY_PROFILE_COMPLETED = booleanPreferencesKey("profile_completed")
+        private val KEY_AUTH_MODE = stringPreferencesKey("auth_mode")
+        private val KEY_LAST_SYNC_AT_MS = stringPreferencesKey("last_sync_at_ms")
 
         fun todayIso(today: LocalDate = LocalDate.now()): String =
             today.format(DateTimeFormatter.ISO_LOCAL_DATE)

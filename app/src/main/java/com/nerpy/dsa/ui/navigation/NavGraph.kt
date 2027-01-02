@@ -24,9 +24,13 @@ import com.nerpy.dsa.NerPySplash
 import com.nerpy.dsa.NerpyApp
 import com.nerpy.dsa.data.PlaygroundVerdict
 import com.nerpy.dsa.runner.PythonRunnerClient
+import com.nerpy.dsa.firebase.FirebaseSyncManager
+import com.nerpy.dsa.ui.screens.CompleteGoogleProfileScreen
+import com.nerpy.dsa.ui.screens.CreateAccountScreen
 import com.nerpy.dsa.ui.screens.DailyChallengeDashboardScreen
 import com.nerpy.dsa.ui.screens.DailyChallengeQuestionScreen
 import com.nerpy.dsa.ui.screens.HomeScreen
+import com.nerpy.dsa.ui.screens.LoginScreen
 import com.nerpy.dsa.ui.screens.OnboardingScreen
 import com.nerpy.dsa.ui.screens.PatternDetailScreen
 import com.nerpy.dsa.ui.screens.PatternsScreen
@@ -34,6 +38,7 @@ import com.nerpy.dsa.ui.screens.PlaygroundScreen
 import com.nerpy.dsa.ui.screens.ProblemScreen
 import com.nerpy.dsa.ui.screens.ProfileScreen
 import com.nerpy.dsa.ui.screens.SettingsScreen
+import com.nerpy.dsa.ui.screens.VerifyEmailScreen
 
 private const val DEFAULT_PLAYGROUND_CODE = """# Offline Python Playground
 name = input().strip() or "Learner"
@@ -57,15 +62,25 @@ fun NerpyNavGraph(runnerClient: PythonRunnerClient) {
 
     var splashCompleted by rememberSaveable { mutableStateOf(false) }
 
+    fun resolveStartTarget(loadedPrefs: com.nerpy.dsa.data.UserPreferences): String {
+        val user = FirebaseSyncManager.auth.currentUser
+        if (user != null) {
+            val isPasswordAccount = user.providerData.any { it.providerId == "password" }
+            if (isPasswordAccount && !user.isEmailVerified) {
+                return "verify_email"
+            }
+            if (!loadedPrefs.profileCompleted) {
+                return "complete_profile"
+            }
+            return "home"
+        }
+        return if (loadedPrefs.onboardingCompleted) "home" else "login"
+    }
+
     NavHost(
         navController = navController,
-        startDestination = if (splashCompleted) {
-            val prefs = prefsState
-            if (prefs != null && (!prefs.onboardingCompleted || prefs.userName.isBlank())) {
-                "onboarding"
-            } else {
-                "home"
-            }
+        startDestination = if (splashCompleted && prefsState != null) {
+            resolveStartTarget(prefsState!!)
         } else {
             "splash"
         },
@@ -97,11 +112,7 @@ fun NerpyNavGraph(runnerClient: PythonRunnerClient) {
                 if (splashTimerDone && loadedPrefs != null && !navigated) {
                     navigated = true
                     splashCompleted = true
-                    val target = if (!loadedPrefs.onboardingCompleted || loadedPrefs.userName.isBlank()) {
-                        "onboarding"
-                    } else {
-                        "home"
-                    }
+                    val target = resolveStartTarget(loadedPrefs)
                     navController.navigate(target) {
                         popUpTo("splash") { inclusive = true }
                         launchSingleTop = true
@@ -112,6 +123,84 @@ fun NerpyNavGraph(runnerClient: PythonRunnerClient) {
             NerPySplash(
                 onFinished = {
                     splashTimerDone = true
+                }
+            )
+        }
+        composable("login") {
+            LoginScreen(
+                onAuthenticatedHome = {
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onNeedsEmailVerification = {
+                    navController.navigate("verify_email") {
+                        popUpTo("login") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onNeedsGoogleProfile = {
+                    navController.navigate("complete_profile") {
+                        popUpTo("login") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onCreateAccount = { navController.navigate("create_account") },
+                onContinueAsGuest = {
+                    navController.navigate("home") {
+                        popUpTo("login") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable("create_account") {
+            CreateAccountScreen(
+                onBack = { navController.popBackStack() },
+                onNeedsEmailVerification = {
+                    navController.navigate("verify_email") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onNeedsGoogleProfile = {
+                    navController.navigate("complete_profile") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onAuthenticatedHome = {
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable("complete_profile") {
+            CompleteGoogleProfileScreen(
+                onComplete = {
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable("verify_email") {
+            VerifyEmailScreen(
+                onVerified = {
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onLoggedOut = {
+                    navController.navigate("login") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -166,7 +255,13 @@ fun NerpyNavGraph(runnerClient: PythonRunnerClient) {
         }
         composable("settings") {
             SettingsScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onLoggedOut = {
+                    navController.navigate("login") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
             )
         }
         composable("patterns") {

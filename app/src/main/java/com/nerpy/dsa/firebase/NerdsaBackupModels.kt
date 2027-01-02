@@ -1,16 +1,19 @@
-package com.nerpy.dsa.backup
+package com.nerpy.dsa.firebase
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 const val BACKUP_SCHEMA_VERSION = 1
-const val BACKUP_FILE_NAME = "nerdsa_backup_v1.json"
 
 @Serializable
 data class BackupSettings(
     val userName: String = "",
     val onboardingCompleted: Boolean = false,
     val userBio: String = "",
+    val userDob: String = "",
+    val userCollege: String = "",
+    val userBranch: String = "",
+    val profileCompleted: Boolean = false,
     val joinedDateIso: String = "",
     val avatarType: String = "builtin",
     val avatarId: String = "cat",
@@ -101,17 +104,12 @@ data class NerdsaBackup(
             dailyChallengeAttempts.isNotEmpty()
 }
 
-enum class SyncDecision {
-    RESTORE_CLOUD,
-    ASK_USER_CONFLICT,
-    UPLOAD_LOCAL
-}
-
-object CloudBackupCodec {
+object BackupJsonCodec {
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
         isLenient = true
+        prettyPrint = true
     }
 
     fun encode(backup: NerdsaBackup): String =
@@ -123,11 +121,5 @@ object CloudBackupCodec {
             "Unsupported backup version: ${parsed.version}"
         }
         parsed
-    }
-
-    fun decideSyncAction(localHasData: Boolean, remoteBackupExists: Boolean): SyncDecision = when {
-        remoteBackupExists && !localHasData -> SyncDecision.RESTORE_CLOUD
-        remoteBackupExists && localHasData -> SyncDecision.ASK_USER_CONFLICT
-        else -> SyncDecision.UPLOAD_LOCAL
     }
 }

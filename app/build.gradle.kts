@@ -5,6 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.chaquo.python")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -96,8 +97,15 @@ dependencies {
     // DataStore Preferences
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // Google AuthorizationClient (optional Drive appDataFolder backup)
-    implementation("com.google.android.gms:play-services-auth:21.3.0")
+    // Firebase (BoM 33.16.0 compatible with Kotlin 2.0.21 / AGP 8.5.2; 35.3.0 requires Kotlin 2.4.0 metadata)
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+
+    // Credential Manager for Google Sign-In (1.3.0 compatible with AGP 8.5.2)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

@@ -18,19 +18,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -51,12 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nerpy.dsa.NerpyApp
 import com.nerpy.dsa.data.GreetingHelper
-import com.nerpy.dsa.ui.components.BackupConflictDialog
-import com.nerpy.dsa.ui.components.rememberGoogleBackupFlow
 import com.nerpy.dsa.ui.theme.NerpyBg
 import com.nerpy.dsa.ui.theme.NerpyBorder
 import com.nerpy.dsa.ui.theme.NerpyCoral
-import com.nerpy.dsa.ui.theme.NerpyMint
 import com.nerpy.dsa.ui.theme.NerpyPrimary
 import com.nerpy.dsa.ui.theme.NerpyPrimarySoft
 import com.nerpy.dsa.ui.theme.NerpySurface
@@ -72,27 +63,6 @@ fun OnboardingScreen(
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
-
-    val backupFlow = rememberGoogleBackupFlow(
-        onRestoredFromCloud = { onComplete() },
-        onConnectedNoRestore = {
-            if (GreetingHelper.isValidUserName(name)) {
-                scope.launch {
-                    app.preferences.setUserName(name.trim(), markOnboardingComplete = true)
-                    onComplete()
-                }
-            }
-        }
-    )
-
-    backupFlow.pendingConflict?.let { conflict ->
-        BackupConflictDialog(
-            conflict = conflict,
-            onKeepCloud = backupFlow.chooseKeepCloud,
-            onKeepLocal = backupFlow.chooseKeepLocal,
-            onCancel = backupFlow.dismissConflict
-        )
-    }
 
     val submit = {
         if (GreetingHelper.isValidUserName(name)) {
@@ -209,63 +179,8 @@ fun OnboardingScreen(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = NerpyBorder)
-            Spacer(modifier = Modifier.height(14.dp))
-
-            OutlinedButton(
-                onClick = backupFlow.startSignIn,
-                enabled = !backupFlow.isBusy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
-                    brush = SolidColor(NerpyBorder)
-                )
-            ) {
-                if (backupFlow.isBusy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = NerpyPrimary)
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.CloudDone,
-                        contentDescription = null,
-                        tint = NerpyPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = "Continue with Google",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = NerpyTextPrimary
-                    )
-                }
-            }
-
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        app.preferences.ensureJoinedDateInitialized()
-                        app.preferences.setOnboardingCompleted(true)
-                        onComplete()
-                    }
-                }
-            ) {
-                Text("Skip", color = NerpyTextSecondary, style = MaterialTheme.typography.labelLarge)
-            }
-
-            backupFlow.statusMessage?.let { msg ->
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = msg,
-                    color = if (backupFlow.isError) NerpyCoral else NerpyMint,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Optional Google Drive backup restores progress after reinstall. Guest mode works fully offline.",
+                text = "Your name stays stored locally on your device.",
                 color = NerpyTextSecondary,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center

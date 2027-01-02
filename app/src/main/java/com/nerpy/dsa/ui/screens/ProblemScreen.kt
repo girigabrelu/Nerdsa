@@ -292,8 +292,8 @@ fun ProblemScreen(
                             minute = prefs.reminderMinute
                         )
                     }
-                    if (prefs.googleBackupConnected) {
-                        com.nerpy.dsa.backup.BackupManager.scheduleAutoBackup(context)
+                    if (com.nerpy.dsa.firebase.FirebaseSyncManager.auth.currentUser != null) {
+                        com.nerpy.dsa.firebase.FirebaseSyncManager.scheduleAutoSync(context)
                     }
                 }
             }

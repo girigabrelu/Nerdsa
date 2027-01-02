@@ -29,11 +29,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,20 +69,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.google.android.gms.tasks.Tasks
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.nerpy.dsa.BuildConfig
 import com.nerpy.dsa.NerpyApp
-import com.nerpy.dsa.backup.BackupManager
 import com.nerpy.dsa.data.GreetingHelper
 import com.nerpy.dsa.data.UserPreferences
+import com.nerpy.dsa.firebase.AuthValidation
+import com.nerpy.dsa.firebase.BackupJsonCodec
+import com.nerpy.dsa.firebase.FirebaseSyncManager
+import com.nerpy.dsa.firebase.GoogleCredentialHelper
+import com.nerpy.dsa.firebase.GoogleCredentialResult
+import com.nerpy.dsa.firebase.SyncDecision
 import com.nerpy.dsa.reminder.ReminderScheduler
-import com.nerpy.dsa.ui.components.BackupConflictDialog
-import com.nerpy.dsa.ui.components.rememberGoogleBackupFlow
 import com.nerpy.dsa.ui.theme.NerpyBg
 import com.nerpy.dsa.ui.theme.NerpyBorder
 import com.nerpy.dsa.ui.theme.NerpyCoral
@@ -85,7 +97,9 @@ import com.nerpy.dsa.ui.theme.NerpyPrimary
 import com.nerpy.dsa.ui.theme.NerpySurface
 import com.nerpy.dsa.ui.theme.NerpyTextPrimary
 import com.nerpy.dsa.ui.theme.NerpyTextSecondary
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -93,7 +107,8 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onLoggedOut: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as NerpyApp
@@ -104,13 +119,150 @@ fun SettingsScreen(
     var draftName by remember { mutableStateOf("") }
     var nameError by remember { mutableStateOf(false) }
 
-    val backupFlow = rememberGoogleBackupFlow()
-    backupFlow.pendingConflict?.let { conflict ->
-        BackupConflictDialog(
+    var currentUserEmail by remember { mutableStateOf(FirebaseSyncManager.auth.currentUser?.email) }
+    var isSignedIn by remember { mutableStateOf(FirebaseSyncManager.auth.currentUser != null) }
+    var accountBusy by remember { mutableStateOf(false) }
+    var accountStatus by remember { mutableStateOf<String?>(null) }
+    var accountError by remember { mutableStateOf(false) }
+    var pendingConflict by remember { mutableStateOf<PendingSyncConflict?>(null) }
+    var showLinkDialog by remember { mutableStateOf(false) }
+    var linkEmail by remember { mutableStateOf("") }
+    var linkPassword by remember { mutableStateOf("") }
+    var linkDialogError by remember { mutableStateOf<String?>(null) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+
+    fun refreshAuthState() {
+        val u = FirebaseSyncManager.auth.currentUser
+        isSignedIn = u != null
+        currentUserEmail = u?.email
+    }
+
+    suspend fun handlePostLinkOrSignIn(uid: String) {
+        val remoteResult = FirebaseSyncManager.fetchRemoteBackup(uid)
+        val remote = remoteResult.getOrNull()
+        val hasLocal = FirebaseSyncManager.localHasData(app)
+        when (AuthValidation.decideSyncAction(localHasData = hasLocal, remoteHasData = remote != null)) {
+            SyncDecision.ASK_USER_CONFLICT -> {
+                if (remote != null) {
+                    pendingConflict = PendingSyncConflict(uid = uid, remoteBackup = remote)
+                }
+            }
+            SyncDecision.RESTORE_CLOUD -> {
+                if (remote != null) {
+                    FirebaseSyncManager.restoreBackupIntoLocal(app, remote)
+                    app.preferences.setAuthMode("firebase")
+                    app.preferences.setOnboardingCompleted(true)
+                    accountStatus = "Restored your progress from the cloud."
+                    accountError = false
+                }
+            }
+            SyncDecision.UPLOAD_LOCAL -> {
+                val pushRes = FirebaseSyncManager.pushLocalToFirestore(app, uid)
+                app.preferences.setAuthMode("firebase")
+                app.preferences.setOnboardingCompleted(true)
+                if (pushRes.isSuccess) {
+                    accountStatus = "Account linked and progress synced."
+                    accountError = false
+                } else {
+                    accountStatus = pushRes.exceptionOrNull()?.let { FirebaseSyncManager.formatAuthError(it) }
+                        ?: "Synced locally; will retry when online."
+                    accountError = true
+                }
+            }
+        }
+        refreshAuthState()
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            accountBusy = true
+            runCatching {
+                val backup = FirebaseSyncManager.exportLocalBackup(app)
+                val json = BackupJsonCodec.encode(backup)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: error("Unable to open destination file.")
+                }
+            }.onSuccess {
+                accountStatus = "Backup exported successfully."
+                accountError = false
+            }.onFailure { err ->
+                accountStatus = err.message ?: "Export failed."
+                accountError = true
+            }
+            accountBusy = false
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            accountBusy = true
+            runCatching {
+                val json = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        input.readBytes().toString(Charsets.UTF_8)
+                    } ?: error("Unable to read selected file.")
+                }
+                val backup = BackupJsonCodec.decode(json).getOrThrow()
+                FirebaseSyncManager.restoreBackupIntoLocal(app, backup)
+                val uid = FirebaseSyncManager.auth.currentUser?.uid
+                if (uid != null) {
+                    FirebaseSyncManager.scheduleAutoSync(app)
+                }
+            }.onSuccess {
+                accountStatus = "Backup imported successfully."
+                accountError = false
+            }.onFailure { err ->
+                accountStatus = err.message ?: "Import failed."
+                accountError = true
+            }
+            accountBusy = false
+        }
+    }
+
+    pendingConflict?.let { conflict ->
+        SyncConflictDialog(
             conflict = conflict,
-            onKeepCloud = backupFlow.chooseKeepCloud,
-            onKeepLocal = backupFlow.chooseKeepLocal,
-            onCancel = backupFlow.dismissConflict
+            onKeepCloud = {
+                scope.launch {
+                    accountBusy = true
+                    FirebaseSyncManager.restoreBackupIntoLocal(app, conflict.remoteBackup)
+                    app.preferences.setAuthMode("firebase")
+                    app.preferences.setOnboardingCompleted(true)
+                    pendingConflict = null
+                    accountStatus = "Kept cloud progress."
+                    accountError = false
+                    accountBusy = false
+                    refreshAuthState()
+                }
+            },
+            onKeepLocal = {
+                scope.launch {
+                    accountBusy = true
+                    val pushRes = FirebaseSyncManager.pushLocalToFirestore(app, conflict.uid)
+                    app.preferences.setAuthMode("firebase")
+                    app.preferences.setOnboardingCompleted(true)
+                    pendingConflict = null
+                    if (pushRes.isSuccess) {
+                        accountStatus = "Kept local progress and updated cloud."
+                        accountError = false
+                    } else {
+                        accountStatus = pushRes.exceptionOrNull()?.let { FirebaseSyncManager.formatAuthError(it) }
+                            ?: "Kept local progress; sync will retry online."
+                        accountError = true
+                    }
+                    accountBusy = false
+                    refreshAuthState()
+                }
+            },
+            onDismiss = { pendingConflict = null }
         )
     }
 
@@ -288,7 +440,204 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSectionLabel("GOOGLE BACKUP")
+    if (showLinkDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!accountBusy) showLinkDialog = false },
+            containerColor = NerpySurface,
+            title = { Text("Link Account", color = NerpyTextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Keep all your local progress and sync it to your account. If the account already exists, we will ask which progress to keep.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NerpyTextSecondary
+                    )
+                    OutlinedTextField(
+                        value = linkEmail,
+                        onValueChange = { linkEmail = it; linkDialogError = null },
+                        label = { Text("Email") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = linkPassword,
+                        onValueChange = { linkPassword = it; linkDialogError = null },
+                        label = { Text("Password") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    linkDialogError?.let { err ->
+                        Text(err, color = NerpyCoral, style = MaterialTheme.typography.bodySmall)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                accountBusy = true
+                                linkDialogError = null
+                                when (val res = GoogleCredentialHelper.getGoogleCredential(context)) {
+                                    is GoogleCredentialResult.Success -> {
+                                        val auth = FirebaseSyncManager.auth
+                                        val existing = auth.currentUser
+                                        runCatching {
+                                            withContext(Dispatchers.IO) {
+                                                if (existing != null) {
+                                                    try {
+                                                        Tasks.await(existing.linkWithCredential(res.credential)).user
+                                                    } catch (_: FirebaseAuthUserCollisionException) {
+                                                        Tasks.await(auth.signInWithCredential(res.credential)).user
+                                                    }
+                                                } else {
+                                                    Tasks.await(auth.signInWithCredential(res.credential)).user
+                                                }
+                                            }
+                                        }.onSuccess { user ->
+                                            showLinkDialog = false
+                                            if (user != null) {
+                                                handlePostLinkOrSignIn(user.uid)
+                                            }
+                                        }.onFailure { err ->
+                                            linkDialogError = FirebaseSyncManager.formatAuthError(err)
+                                        }
+                                    }
+                                    is GoogleCredentialResult.Cancelled -> {
+                                        linkDialogError = res.message
+                                    }
+                                    is GoogleCredentialResult.Failure -> {
+                                        linkDialogError = res.message
+                                    }
+                                }
+                                accountBusy = false
+                            }
+                        },
+                        enabled = !accountBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                            brush = SolidColor(NerpyPrimary.copy(alpha = 0.5f))
+                        )
+                    ) {
+                        Text("Link with Google", color = NerpyPrimary, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val emailErr = AuthValidation.validateEmail(linkEmail)
+                        val passErr = AuthValidation.validatePassword(linkPassword)
+                        if (emailErr != null || passErr != null) {
+                            linkDialogError = emailErr ?: passErr
+                            return@Button
+                        }
+                        scope.launch {
+                            accountBusy = true
+                            linkDialogError = null
+                            val email = linkEmail.trim()
+                            val password = linkPassword
+                            val auth = FirebaseSyncManager.auth
+                            val existing = auth.currentUser
+                            runCatching {
+                                withContext(Dispatchers.IO) {
+                                    if (existing != null) {
+                                        val cred = EmailAuthProvider.getCredential(email, password)
+                                        try {
+                                            Tasks.await(existing.linkWithCredential(cred)).user
+                                        } catch (_: FirebaseAuthUserCollisionException) {
+                                            Tasks.await(auth.signInWithCredential(cred)).user
+                                        }
+                                    } else {
+                                        try {
+                                            val created = Tasks.await(auth.createUserWithEmailAndPassword(email, password)).user
+                                            created?.let { runCatching { Tasks.await(it.sendEmailVerification()) } }
+                                            created
+                                        } catch (_: FirebaseAuthUserCollisionException) {
+                                            Tasks.await(auth.signInWithEmailAndPassword(email, password)).user
+                                        }
+                                    }
+                                }
+                            }.onSuccess { user ->
+                                showLinkDialog = false
+                                linkPassword = ""
+                                if (user != null) {
+                                    handlePostLinkOrSignIn(user.uid)
+                                }
+                            }.onFailure { err ->
+                                linkDialogError = FirebaseSyncManager.formatAuthError(err)
+                            }
+                            accountBusy = false
+                        }
+                    },
+                    enabled = !accountBusy,
+                    colors = ButtonDefaults.buttonColors(containerColor = NerpyPrimary)
+                ) {
+                    if (accountBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.height(16.dp).width(16.dp),
+                            strokeWidth = 2.dp,
+                            color = NerpySurface
+                        )
+                    } else {
+                        Text("Link Email", color = NerpySurface)
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showLinkDialog = false },
+                    enabled = !accountBusy
+                ) {
+                    Text("Cancel", color = NerpyTextSecondary)
+                }
+            }
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { if (!accountBusy) showDeleteConfirm = false },
+            containerColor = NerpySurface,
+            title = { Text("Delete account?", color = NerpyTextPrimary) },
+            text = {
+                Text(
+                    text = "This permanently deletes your cloud data under users/{uid} (including progress, drafts, streaks, and challenge history) and removes your Firebase account.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NerpyTextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            accountBusy = true
+                            showDeleteConfirm = false
+                            val result = FirebaseSyncManager.deleteAccountAndFirestoreData(app)
+                            accountBusy = false
+                            if (result.isSuccess) {
+                                refreshAuthState()
+                                accountStatus = "Account deleted."
+                                accountError = false
+                                onLoggedOut()
+                            } else {
+                                accountStatus = result.exceptionOrNull()?.let { FirebaseSyncManager.formatAuthError(it) }
+                                    ?: "Could not delete account."
+                                accountError = true
+                            }
+                        }
+                    }
+                ) {
+                    Text("Delete", color = NerpyCoral, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text("Cancel", color = NerpyTextSecondary)
+                }
+            }
+        )
+    }
+
+    SettingsSectionLabel("ACCOUNT & SYNC")
             SettingsCard {
                 Column(
                     modifier = Modifier
@@ -301,25 +650,25 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.CloudDone,
+                            imageVector = if (isSignedIn) Icons.Rounded.CloudDone else Icons.Rounded.Link,
                             contentDescription = null,
-                            tint = if (prefs.googleBackupConnected) NerpyMint else NerpyPrimary
+                            tint = if (isSignedIn) NerpyMint else NerpyPrimary
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (prefs.googleBackupConnected) "Google Drive Connected" else "Backup & Restore",
+                                text = if (isSignedIn) (currentUserEmail ?: "Signed in") else "Guest Mode (Offline)",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = NerpyTextPrimary
                             )
-                            val subtitle = if (prefs.googleBackupConnected) {
-                                if (prefs.lastBackupAtMs > 0L) {
+                            val subtitle = if (isSignedIn) {
+                                if (prefs.lastSyncAtMs > 0L) {
                                     val fmt = remember { SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()) }
-                                    "Last backup: ${fmt.format(Date(prefs.lastBackupAtMs))}"
+                                    "Last synced: ${fmt.format(Date(prefs.lastSyncAtMs))}"
                                 } else {
-                                    "Auto-backup scheduled when online"
+                                    "Cloud sync active when online"
                                 }
                             } else {
-                                "Optional backup in your private Drive app data folder"
+                                "Link an account to sync progress across reinstalls"
                             }
                             Text(
                                 text = subtitle,
@@ -329,29 +678,28 @@ fun SettingsScreen(
                         }
                     }
 
-                    if (!prefs.googleBackupConnected) {
+                    if (!isSignedIn) {
                         OutlinedButton(
-                            onClick = backupFlow.startSignIn,
-                            enabled = !backupFlow.isBusy,
+                            onClick = {
+                                linkEmail = ""
+                                linkPassword = ""
+                                linkDialogError = null
+                                showLinkDialog = true
+                            },
+                            enabled = !accountBusy,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
                             border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                                 brush = SolidColor(NerpyPrimary.copy(alpha = 0.5f))
                             )
                         ) {
-                            if (backupFlow.isBusy) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.height(16.dp).width(16.dp),
-                                    strokeWidth = 2.dp,
-                                    color = NerpyPrimary
-                                )
-                            } else {
-                                Text(
-                                    text = "Continue with Google",
-                                    color = NerpyPrimary,
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                            }
+                            Icon(Icons.Rounded.Link, contentDescription = null, tint = NerpyPrimary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Link account",
+                                color = NerpyPrimary,
+                                style = MaterialTheme.typography.labelLarge
+                            )
                         }
                     } else {
                         Row(
@@ -359,15 +707,30 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             OutlinedButton(
-                                onClick = backupFlow.backUpNow,
-                                enabled = !backupFlow.isBusy,
+                                onClick = {
+                                    val uid = FirebaseSyncManager.auth.currentUser?.uid ?: return@OutlinedButton
+                                    scope.launch {
+                                        accountBusy = true
+                                        val res = FirebaseSyncManager.pushLocalToFirestore(app, uid)
+                                        if (res.isSuccess) {
+                                            accountStatus = "Synced to cloud."
+                                            accountError = false
+                                        } else {
+                                            accountStatus = res.exceptionOrNull()?.let { FirebaseSyncManager.formatAuthError(it) }
+                                                ?: "Sync failed."
+                                            accountError = true
+                                        }
+                                        accountBusy = false
+                                    }
+                                },
+                                enabled = !accountBusy,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
                                 border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                                     brush = SolidColor(NerpyPrimary.copy(alpha = 0.5f))
                                 )
                             ) {
-                                if (backupFlow.isBusy) {
+                                if (accountBusy) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.height(15.dp).width(15.dp),
                                         strokeWidth = 2.dp,
@@ -375,7 +738,7 @@ fun SettingsScreen(
                                     )
                                 } else {
                                     Text(
-                                        text = "Back up now",
+                                        text = "Sync now",
                                         color = NerpyPrimary,
                                         style = MaterialTheme.typography.labelLarge
                                     )
@@ -384,31 +747,101 @@ fun SettingsScreen(
                             OutlinedButton(
                                 onClick = {
                                     scope.launch {
-                                        BackupManager.disconnect(app)
-                                        backupFlow.clearMessage()
+                                        FirebaseSyncManager.auth.signOut()
+                                        FirebaseSyncManager.cancelAutoSync(app)
+                                        app.preferences.setAuthMode("guest")
+                                        app.preferences.setLastSyncAtMs(0L)
+                                        refreshAuthState()
+                                        onLoggedOut()
                                     }
                                 },
-                                enabled = !backupFlow.isBusy,
+                                enabled = !accountBusy,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
                                 border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                                     brush = SolidColor(NerpyCoral.copy(alpha = 0.5f))
                                 )
                             ) {
+                                Icon(Icons.Rounded.Logout, contentDescription = null, tint = NerpyCoral)
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Disconnect",
+                                    text = "Logout",
                                     color = NerpyCoral,
                                     style = MaterialTheme.typography.labelLarge
                                 )
                             }
                         }
+
+                        OutlinedButton(
+                            onClick = { showDeleteConfirm = true },
+                            enabled = !accountBusy,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                                brush = SolidColor(NerpyCoral.copy(alpha = 0.5f))
+                            )
+                        ) {
+                            Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = NerpyCoral)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Delete account",
+                                color = NerpyCoral,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
                     }
 
-                    backupFlow.statusMessage?.let { msg ->
+                    HorizontalDivider(color = NerpyBorder)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                exportLauncher.launch("nerdsa-backup.json")
+                            },
+                            enabled = !accountBusy,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                                brush = SolidColor(NerpyBorder)
+                            )
+                        ) {
+                            Icon(Icons.Rounded.Upload, contentDescription = null, tint = NerpyTextPrimary)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Export",
+                                color = NerpyTextPrimary,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                importLauncher.launch(arrayOf("application/json", "*/*"))
+                            },
+                            enabled = !accountBusy,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                                brush = SolidColor(NerpyBorder)
+                            )
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, tint = NerpyTextPrimary)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Import",
+                                color = NerpyTextPrimary,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+
+                    accountStatus?.let { msg ->
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (backupFlow.isError) NerpyCoral else NerpyMint
+                            color = if (accountError) NerpyCoral else NerpyMint
                         )
                     }
                 }
