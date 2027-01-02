@@ -342,6 +342,9 @@ fun DailyChallengeQuestionScreen(
                                 )
                                 scope.launch {
                                     val saved = app.database.appDao().submitDailyChallengeAnswer(record)
+                                    if (saved && app.preferences.getSnapshot().googleBackupConnected) {
+                                        com.nerpy.dsa.backup.BackupManager.scheduleAutoBackup(context)
+                                    }
                                     submittedAttempt = if (saved) {
                                         record
                                     } else {

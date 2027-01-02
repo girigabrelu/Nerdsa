@@ -96,6 +96,9 @@ dependencies {
     // DataStore Preferences
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    // Google AuthorizationClient (optional Drive appDataFolder backup)
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+
     // Testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

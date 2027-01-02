@@ -28,16 +28,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -56,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,9 +71,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nerpy.dsa.BuildConfig
 import com.nerpy.dsa.NerpyApp
+import com.nerpy.dsa.backup.BackupManager
 import com.nerpy.dsa.data.GreetingHelper
 import com.nerpy.dsa.data.UserPreferences
 import com.nerpy.dsa.reminder.ReminderScheduler
+import com.nerpy.dsa.ui.components.BackupConflictDialog
+import com.nerpy.dsa.ui.components.rememberGoogleBackupFlow
 import com.nerpy.dsa.ui.theme.NerpyBg
 import com.nerpy.dsa.ui.theme.NerpyBorder
 import com.nerpy.dsa.ui.theme.NerpyCoral
@@ -78,6 +86,9 @@ import com.nerpy.dsa.ui.theme.NerpySurface
 import com.nerpy.dsa.ui.theme.NerpyTextPrimary
 import com.nerpy.dsa.ui.theme.NerpyTextSecondary
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,6 +103,16 @@ fun SettingsScreen(
     var showNameDialog by remember { mutableStateOf(false) }
     var draftName by remember { mutableStateOf("") }
     var nameError by remember { mutableStateOf(false) }
+
+    val backupFlow = rememberGoogleBackupFlow()
+    backupFlow.pendingConflict?.let { conflict ->
+        BackupConflictDialog(
+            conflict = conflict,
+            onKeepCloud = backupFlow.chooseKeepCloud,
+            onKeepLocal = backupFlow.chooseKeepLocal,
+            onCancel = backupFlow.dismissConflict
+        )
+    }
 
     fun checkNotificationsAllowed(): Boolean {
         val runtimeGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -264,6 +285,132 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Icon(Icons.Rounded.Edit, contentDescription = "Edit name", tint = NerpyPrimary)
+                }
+            }
+
+            SettingsSectionLabel("GOOGLE BACKUP")
+            SettingsCard {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CloudDone,
+                            contentDescription = null,
+                            tint = if (prefs.googleBackupConnected) NerpyMint else NerpyPrimary
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (prefs.googleBackupConnected) "Google Drive Connected" else "Backup & Restore",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = NerpyTextPrimary
+                            )
+                            val subtitle = if (prefs.googleBackupConnected) {
+                                if (prefs.lastBackupAtMs > 0L) {
+                                    val fmt = remember { SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()) }
+                                    "Last backup: ${fmt.format(Date(prefs.lastBackupAtMs))}"
+                                } else {
+                                    "Auto-backup scheduled when online"
+                                }
+                            } else {
+                                "Optional backup in your private Drive app data folder"
+                            }
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NerpyTextSecondary
+                            )
+                        }
+                    }
+
+                    if (!prefs.googleBackupConnected) {
+                        OutlinedButton(
+                            onClick = backupFlow.startSignIn,
+                            enabled = !backupFlow.isBusy,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                                brush = SolidColor(NerpyPrimary.copy(alpha = 0.5f))
+                            )
+                        ) {
+                            if (backupFlow.isBusy) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.height(16.dp).width(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = NerpyPrimary
+                                )
+                            } else {
+                                Text(
+                                    text = "Continue with Google",
+                                    color = NerpyPrimary,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = backupFlow.backUpNow,
+                                enabled = !backupFlow.isBusy,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                                    brush = SolidColor(NerpyPrimary.copy(alpha = 0.5f))
+                                )
+                            ) {
+                                if (backupFlow.isBusy) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.height(15.dp).width(15.dp),
+                                        strokeWidth = 2.dp,
+                                        color = NerpyPrimary
+                                    )
+                                } else {
+                                    Text(
+                                        text = "Back up now",
+                                        color = NerpyPrimary,
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch {
+                                        BackupManager.disconnect(app)
+                                        backupFlow.clearMessage()
+                                    }
+                                },
+                                enabled = !backupFlow.isBusy,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                                    brush = SolidColor(NerpyCoral.copy(alpha = 0.5f))
+                                )
+                            ) {
+                                Text(
+                                    text = "Disconnect",
+                                    color = NerpyCoral,
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+                    }
+
+                    backupFlow.statusMessage?.let { msg ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (backupFlow.isError) NerpyCoral else NerpyMint
+                        )
+                    }
                 }
             }
 

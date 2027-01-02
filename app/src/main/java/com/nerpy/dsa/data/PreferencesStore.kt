@@ -29,7 +29,10 @@ data class UserPreferences(
     val joinedDateIso: String = "",
     val avatarType: String = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN,
     val avatarId: String = ProfileStatsCalculator.DEFAULT_AVATAR_ID,
-    val customAvatarPath: String? = null
+    val customAvatarPath: String? = null,
+    val googleBackupConnected: Boolean = false,
+    val lastBackupAtMs: Long = 0L,
+    val googleBackupFileId: String? = null
 )
 
 class PreferencesStore(context: Context) {
@@ -49,7 +52,10 @@ class PreferencesStore(context: Context) {
             joinedDateIso = prefs[KEY_JOINED_DATE_ISO].orEmpty(),
             avatarType = prefs[KEY_AVATAR_TYPE] ?: ProfileStatsCalculator.AVATAR_TYPE_BUILTIN,
             avatarId = prefs[KEY_AVATAR_ID] ?: ProfileStatsCalculator.DEFAULT_AVATAR_ID,
-            customAvatarPath = prefs[KEY_CUSTOM_AVATAR_PATH]
+            customAvatarPath = prefs[KEY_CUSTOM_AVATAR_PATH],
+            googleBackupConnected = prefs[KEY_GOOGLE_BACKUP_CONNECTED] ?: false,
+            lastBackupAtMs = prefs[KEY_LAST_BACKUP_AT_MS]?.toLongOrNull() ?: 0L,
+            googleBackupFileId = prefs[KEY_GOOGLE_BACKUP_FILE_ID]
         )
     }
 
@@ -65,6 +71,12 @@ class PreferencesStore(context: Context) {
             if (markOnboardingComplete) {
                 prefs[KEY_ONBOARDING_COMPLETED] = true
             }
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_ONBOARDING_COMPLETED] = completed
         }
     }
 
@@ -139,6 +151,57 @@ class PreferencesStore(context: Context) {
         }
     }
 
+    suspend fun setGoogleBackupConnected(connected: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_GOOGLE_BACKUP_CONNECTED] = connected
+        }
+    }
+
+    suspend fun setGoogleBackupState(fileId: String?, lastBackupAtMs: Long) {
+        dataStore.edit { prefs ->
+            if (fileId.isNullOrBlank()) {
+                prefs.remove(KEY_GOOGLE_BACKUP_FILE_ID)
+            } else {
+                prefs[KEY_GOOGLE_BACKUP_FILE_ID] = fileId
+            }
+            prefs[KEY_LAST_BACKUP_AT_MS] = lastBackupAtMs.toString()
+        }
+    }
+
+    suspend fun clearGoogleBackupConnection() {
+        dataStore.edit { prefs ->
+            prefs[KEY_GOOGLE_BACKUP_CONNECTED] = false
+            prefs.remove(KEY_GOOGLE_BACKUP_FILE_ID)
+            prefs.remove(KEY_LAST_BACKUP_AT_MS)
+        }
+    }
+
+    suspend fun applyRestoredSettings(settings: com.nerpy.dsa.backup.BackupSettings) {
+        dataStore.edit { prefs ->
+            if (settings.userName.isNotBlank()) {
+                prefs[KEY_USER_NAME] = settings.userName
+            }
+            prefs[KEY_ONBOARDING_COMPLETED] = true
+            prefs[KEY_USER_BIO] = ProfileStatsCalculator.sanitizeBio(settings.userBio)
+            if (settings.joinedDateIso.isNotBlank()) {
+                prefs[KEY_JOINED_DATE_ISO] = settings.joinedDateIso
+            }
+            // Custom device photos are not uploaded; gracefully keep built-in avatar ID
+            prefs[KEY_AVATAR_TYPE] = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN
+            prefs[KEY_AVATAR_ID] = settings.avatarId.ifBlank { ProfileStatsCalculator.DEFAULT_AVATAR_ID }
+            prefs.remove(KEY_CUSTOM_AVATAR_PATH)
+            prefs[KEY_REMINDER_ENABLED] = settings.reminderEnabled
+            prefs[KEY_REMINDER_HOUR] = settings.reminderHour.coerceIn(0, 23)
+            prefs[KEY_REMINDER_MINUTE] = settings.reminderMinute.coerceIn(0, 59)
+            prefs[KEY_NOTIFICATIONS_ENABLED] = settings.notificationsEnabled
+            if (settings.lastProblemId == null) {
+                prefs.remove(KEY_LAST_PROBLEM_ID)
+            } else {
+                prefs[KEY_LAST_PROBLEM_ID] = settings.lastProblemId
+            }
+        }
+    }
+
     companion object {
         private val KEY_USER_NAME = stringPreferencesKey("user_name")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
@@ -153,6 +216,9 @@ class PreferencesStore(context: Context) {
         private val KEY_AVATAR_TYPE = stringPreferencesKey("avatar_type")
         private val KEY_AVATAR_ID = stringPreferencesKey("avatar_id")
         private val KEY_CUSTOM_AVATAR_PATH = stringPreferencesKey("custom_avatar_path")
+        private val KEY_GOOGLE_BACKUP_CONNECTED = booleanPreferencesKey("google_backup_connected")
+        private val KEY_LAST_BACKUP_AT_MS = stringPreferencesKey("last_backup_at_ms")
+        private val KEY_GOOGLE_BACKUP_FILE_ID = stringPreferencesKey("google_backup_file_id")
 
         fun todayIso(today: LocalDate = LocalDate.now()): String =
             today.format(DateTimeFormatter.ISO_LOCAL_DATE)

@@ -116,4 +116,93 @@ interface AppDao {
         if (getChallengeAttemptForDate(attempt.dateIso) != null) return false
         return insertChallengeAttempt(attempt) != -1L
     }
+
+    // --- Cloud Backup Snapshots & Atomic Restore ---
+
+    @Query("SELECT * FROM code_drafts")
+    suspend fun getAllDraftsOnce(): List<CodeDraftEntity>
+
+    @Query("SELECT * FROM submissions ORDER BY timestampMs ASC")
+    suspend fun getAllSubmissionsOnce(): List<SubmissionEntity>
+
+    @Query("SELECT * FROM problem_progress")
+    suspend fun getAllProgressOnce(): List<ProblemProgressEntity>
+
+    @Query("SELECT * FROM daily_activity")
+    suspend fun getAllDailyActivityOnce(): List<DailyActivityEntity>
+
+    @Query("SELECT * FROM daily_challenge_assignments")
+    suspend fun getAllDailyAssignmentsOnce(): List<DailyChallengeAssignmentEntity>
+
+    @Query("SELECT * FROM daily_challenge_attempts")
+    suspend fun getAllChallengeAttemptsOnce(): List<DailyChallengeAttemptEntity>
+
+    @Query("DELETE FROM code_drafts")
+    suspend fun clearAllDrafts()
+
+    @Query("DELETE FROM submissions")
+    suspend fun clearAllSubmissions()
+
+    @Query("DELETE FROM problem_progress")
+    suspend fun clearAllProgress()
+
+    @Query("DELETE FROM streak_days")
+    suspend fun clearAllStreakDays()
+
+    @Query("DELETE FROM daily_activity")
+    suspend fun clearAllDailyActivity()
+
+    @Query("DELETE FROM daily_challenge_assignments")
+    suspend fun clearAllDailyAssignments()
+
+    @Query("DELETE FROM daily_challenge_attempts")
+    suspend fun clearAllChallengeAttempts()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllDrafts(items: List<CodeDraftEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllSubmissions(items: List<SubmissionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllProgress(items: List<ProblemProgressEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAllStreakDays(items: List<StreakDayEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAllDailyActivity(items: List<DailyActivityEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllDailyAssignments(items: List<DailyChallengeAssignmentEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllChallengeAttempts(items: List<DailyChallengeAttemptEntity>)
+
+    @Transaction
+    suspend fun replaceAllUserDataFromBackup(
+        drafts: List<CodeDraftEntity>,
+        submissions: List<SubmissionEntity>,
+        progress: List<ProblemProgressEntity>,
+        streakDays: List<StreakDayEntity>,
+        dailyActivity: List<DailyActivityEntity>,
+        assignments: List<DailyChallengeAssignmentEntity>,
+        attempts: List<DailyChallengeAttemptEntity>
+    ) {
+        clearAllDrafts()
+        clearAllSubmissions()
+        clearAllProgress()
+        clearAllStreakDays()
+        clearAllDailyActivity()
+        clearAllDailyAssignments()
+        clearAllChallengeAttempts()
+
+        if (drafts.isNotEmpty()) insertAllDrafts(drafts)
+        if (submissions.isNotEmpty()) insertAllSubmissions(submissions)
+        if (progress.isNotEmpty()) insertAllProgress(progress)
+        if (streakDays.isNotEmpty()) insertAllStreakDays(streakDays)
+        if (dailyActivity.isNotEmpty()) insertAllDailyActivity(dailyActivity)
+        if (assignments.isNotEmpty()) insertAllDailyAssignments(assignments)
+        if (attempts.isNotEmpty()) insertAllChallengeAttempts(attempts)
+    }
 }

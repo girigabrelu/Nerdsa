@@ -292,6 +292,9 @@ fun ProblemScreen(
                             minute = prefs.reminderMinute
                         )
                     }
+                    if (prefs.googleBackupConnected) {
+                        com.nerpy.dsa.backup.BackupManager.scheduleAutoBackup(context)
+                    }
                 }
             }
         }
