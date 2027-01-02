@@ -110,7 +110,7 @@ class EditorScrollLogicTest {
                 previousCursorOffset = cursorEnd,
                 newText = fortyLineProgram,
                 newCursorOffset = cursorEnd,
-                imeJustOpened = false
+                imeJustOpenedOrGrew = false
             )
         )
     }
@@ -120,11 +120,23 @@ class EditorScrollLogicTest {
         val base = fortyLineProgram
         val pos = base.length
 
-        // Typing / Enter
+        // Typing / Enter / Symbol insert
         assertTrue(EditorScrollLogic.shouldAutoScroll(base, pos, "$base\nprint(1)", pos + 9, false))
         // Cursor move without text change
         assertTrue(EditorScrollLogic.shouldAutoScroll(base, pos, base, 10, false))
-        // Keyboard just opened while focused
+        // Keyboard opened or grew while focused
         assertTrue(EditorScrollLogic.shouldAutoScroll(base, pos, base, pos, true))
+    }
+
+    @Test
+    fun detectsStaleLayoutAndImeHeightGrowth() {
+        assertFalse(EditorScrollLogic.isLayoutFresh("old line", "old line\nnew line"))
+        assertTrue(EditorScrollLogic.isLayoutFresh("old line\nnew line", "old line\nnew line"))
+
+        assertTrue(EditorScrollLogic.imeGrew(0, 120))
+        assertTrue(EditorScrollLogic.imeGrew(120, 780))
+        assertFalse(EditorScrollLogic.imeGrew(780, 780))
+        assertFalse(EditorScrollLogic.imeGrew(780, 200))
+        assertFalse(EditorScrollLogic.imeGrew(0, 0))
     }
 }

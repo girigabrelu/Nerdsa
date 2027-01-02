@@ -10,8 +10,8 @@ import kotlin.math.roundToInt
 object EditorScrollLogic {
 
     /**
-     * Returns true only when auto-scrolling is warranted: text changed (typing/Enter/paste/delete),
-     * cursor moved, or the soft keyboard just opened / grew while the editor is focused.
+     * Returns true only when auto-scrolling is warranted: text changed (typing/Enter/paste/delete/symbol),
+     * cursor moved, or the soft keyboard opened/grew while the editor is focused.
      * Never returns true merely because the user manually scrolled the viewport.
      */
     fun shouldAutoScroll(
@@ -19,11 +19,26 @@ object EditorScrollLogic {
         previousCursorOffset: Int,
         newText: String,
         newCursorOffset: Int,
-        imeJustOpened: Boolean
+        imeJustOpenedOrGrew: Boolean
     ): Boolean {
-        return imeJustOpened ||
+        return imeJustOpenedOrGrew ||
             newText != previousText ||
             newCursorOffset != previousCursorOffset
+    }
+
+    /**
+     * Ensures we never compute a cursor rect against a stale TextLayoutResult from the previous frame.
+     */
+    fun isLayoutFresh(layoutText: String?, currentText: String): Boolean {
+        return layoutText == currentText
+    }
+
+    /**
+     * True while the soft keyboard inset height is increasing (opening animation or taller IME),
+     * false when steady or closing.
+     */
+    fun imeGrew(previousImeBottomPx: Int, newImeBottomPx: Int): Boolean {
+        return newImeBottomPx > 0 && newImeBottomPx > previousImeBottomPx
     }
 
     /**

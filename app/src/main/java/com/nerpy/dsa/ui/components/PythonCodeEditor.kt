@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nerpy.dsa.ui.theme.JetBrainsMonoFontFamily
-import kotlinx.coroutines.delay
 import com.nerpy.dsa.ui.theme.NerpyBorder
 import com.nerpy.dsa.ui.theme.NerpyCodeBg
 import com.nerpy.dsa.ui.theme.NerpyCodeGutter
@@ -110,8 +109,19 @@ val CODING_SHORTCUT_KEYS: List<Pair<String, String>> = listOf(
 )
 
 class PythonSyntaxTransformation : VisualTransformation {
+    private var lastRaw: String? = null
+    private var lastTransformed: TransformedText? = null
+
     override fun filter(text: AnnotatedString): TransformedText {
-        return TransformedText(highlightPython(text.text), OffsetMapping.Identity)
+        val raw = text.text
+        val cached = lastTransformed
+        if (raw == lastRaw && cached != null) {
+            return cached
+        }
+        return TransformedText(highlightPython(raw), OffsetMapping.Identity).also {
+            lastRaw = raw
+            lastTransformed = it
+        }
     }
 
     companion object {
@@ -274,10 +284,9 @@ fun PythonCodeEditor(
     // Track last state that triggered auto-scroll so manual scrolling never pulls the view back
     var lastAutoText by remember { mutableStateOf(value.text) }
     var lastAutoCursor by remember { mutableIntStateOf(value.selection.end) }
-    var wasImeVisible by remember { mutableStateOf(false) }
+    var lastImeBottomPx by remember { mutableIntStateOf(0) }
 
     val imeBottomPx = WindowInsets.ime.getBottom(density)
-    val isImeVisible = imeBottomPx > 0
     val lineHeightSp = 21.sp
     val lineHeightPx = with(density) { lineHeightSp.toPx() }
     val horizontalMarginPx = with(density) { 28.dp.toPx() }
@@ -299,16 +308,24 @@ fun PythonCodeEditor(
         PlatformTextStyle(includeFontPadding = false)
     }
 
-    // Re-check cursor visibility when text/cursor changes or when the keyboard opens while focused.
+    // Re-check cursor visibility when text/cursor changes or while the keyboard opens/grows.
     // Intentionally NOT keyed on scrollState.value so manual scrolling is never overridden.
-    LaunchedEffect(value.text, value.selection.end, isImeVisible, isFocused, textLayoutResult) {
+    LaunchedEffect(value.text, value.selection.end, imeBottomPx, isFocused, textLayoutResult) {
+        val imeGrew = EditorScrollLogic.imeGrew(lastImeBottomPx, imeBottomPx)
+        if (imeBottomPx != lastImeBottomPx) {
+            lastImeBottomPx = imeBottomPx
+        }
+
         if (readOnly || !isFocused) {
-            wasImeVisible = isImeVisible
             return@LaunchedEffect
         }
+
         val layout = textLayoutResult ?: return@LaunchedEffect
-        val imeJustOpened = isImeVisible && !wasImeVisible
-        wasImeVisible = isImeVisible
+        // Wait for Compose to emit the TextLayoutResult matching the latest value.text
+        // so Enter/paste/delete never compute a cursor rect from a stale previous frame.
+        if (!EditorScrollLogic.isLayoutFresh(layout.layoutInput.text.text, value.text)) {
+            return@LaunchedEffect
+        }
 
         val cursorOffset = value.selection.end.coerceIn(0, value.text.length)
         if (!EditorScrollLogic.shouldAutoScroll(
@@ -316,7 +333,7 @@ fun PythonCodeEditor(
                 previousCursorOffset = lastAutoCursor,
                 newText = value.text,
                 newCursorOffset = cursorOffset,
-                imeJustOpened = imeJustOpened
+                imeJustOpenedOrGrew = imeGrew
             )
         ) {
             return@LaunchedEffect
@@ -325,13 +342,12 @@ fun PythonCodeEditor(
         lastAutoText = value.text
         lastAutoCursor = cursorOffset
 
-        if (imeJustOpened) {
-            // Allow IME animation / adjustResize inset layout to settle before bringing cursor into view
-            delay(100)
-        }
         withFrameNanos { }
 
         val freshLayout = textLayoutResult ?: layout
+        if (!EditorScrollLogic.isLayoutFresh(freshLayout.layoutInput.text.text, value.text)) {
+            return@LaunchedEffect
+        }
         val safeOffset = cursorOffset.coerceIn(0, freshLayout.layoutInput.text.length)
         val cursorRect = freshLayout.getCursorRect(safeOffset)
 
@@ -349,15 +365,15 @@ fun PythonCodeEditor(
         }
 
         // 2. Vertical scroll (outer or internal verticalScroll) with 1 full line of margin
-        val expandedRect = EditorScrollLogic.computeVerticalBringIntoViewRect(
+        val expandedVerticalRect = EditorScrollLogic.computeVerticalBringIntoViewRect(
             cursorLeftPx = cursorRect.left,
             cursorTopPx = cursorRect.top,
             cursorRightPx = cursorRect.right,
             cursorBottomPx = cursorRect.bottom,
             verticalMarginPx = lineHeightPx,
-            horizontalMarginPx = horizontalMarginPx
+            horizontalMarginPx = 0f
         )
-        bringIntoViewRequester.bringIntoView(expandedRect)
+        bringIntoViewRequester.bringIntoView(expandedVerticalRect)
     }
 
     // FIX: Only attach internal verticalScroll when maxHeight is explicitly bounded.
