@@ -72,11 +72,14 @@ class DailyChallengeEngineTest {
         val cd = DailyChallengeEngine.formatCountdownToNextMidnight(LocalDateTime.of(2027, 1, 2, 23, 30, 15))
         assertEquals("00:29:45", cd)
 
-        assertEquals(
-            DailyChallengeEngine.MISSING_EXPLANATION_MESSAGE,
-            DailyChallengeEngine.explanationOrFallback(bank[0])
+        assertNull(DailyChallengeEngine.validExplanation(bank[0]))
+        assertNull(DailyChallengeEngine.validExplanation(bank[0].copy(explanation = "   ")))
+        assertNull(
+            DailyChallengeEngine.validExplanation(
+                bank[0].copy(explanation = "No source explanation is provided for this question in the imported PDF.")
+            )
         )
-        assertEquals("From source", DailyChallengeEngine.explanationOrFallback(bank[2]))
+        assertEquals("From source", DailyChallengeEngine.validExplanation(bank[2]))
         assertNotNull(DailyChallengeEngine.resolveQuestionIdForDate(bank, emptySet(), null, "2027-01-02"))
         assertTrue(DailyChallengeEngine.computeStats(emptyList(), 1000).totalAttempted == 0)
     }

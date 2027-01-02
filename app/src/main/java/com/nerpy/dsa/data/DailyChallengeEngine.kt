@@ -21,7 +21,7 @@ data class DailyChallengeStats(
  * - Local-midnight countdown until next day's challenge
  */
 object DailyChallengeEngine {
-    const val MISSING_EXPLANATION_MESSAGE =
+    private const val LEGACY_MISSING_EXPLANATION_PLACEHOLDER =
         "No source explanation is provided for this question in the imported PDF."
 
     /**
@@ -87,6 +87,10 @@ object DailyChallengeEngine {
         return "%02d:%02d:%02d".format(h, m, s)
     }
 
-    fun explanationOrFallback(question: InterviewMcq): String =
-        question.explanation?.trim()?.takeIf { it.isNotEmpty() } ?: MISSING_EXPLANATION_MESSAGE
+    fun validExplanation(question: InterviewMcq): String? {
+        val cleaned = question.explanation?.trim().orEmpty()
+        if (cleaned.isEmpty()) return null
+        if (cleaned.equals(LEGACY_MISSING_EXPLANATION_PLACEHOLDER, ignoreCase = true)) return null
+        return cleaned
+    }
 }

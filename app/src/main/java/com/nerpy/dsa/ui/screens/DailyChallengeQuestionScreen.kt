@@ -430,26 +430,28 @@ fun DailyChallengeQuestionScreen(
                                 color = NerpyTextPrimary
                             )
 
-                            Row(
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(NerpySurfaceAlt)
-                                    .padding(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Lightbulb,
-                                    contentDescription = null,
-                                    tint = NerpyPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = DailyChallengeEngine.explanationOrFallback(q),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = NerpyTextSecondary
-                                )
+                            DailyChallengeEngine.validExplanation(q)?.let { explanation ->
+                                Row(
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(NerpySurfaceAlt)
+                                        .padding(12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Lightbulb,
+                                        contentDescription = null,
+                                        tint = NerpyPrimary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = explanation,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = NerpyTextSecondary
+                                    )
+                                }
                             }
                         }
                     }
