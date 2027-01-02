@@ -1,6 +1,7 @@
 package com.nerpy.dsa.ui.components
 
 import android.app.Activity
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.nerpy.dsa.NerpyApp
 import com.nerpy.dsa.backup.BackupManager
 import com.nerpy.dsa.backup.CloudBackupCodec
@@ -152,23 +155,70 @@ fun rememberGoogleBackupFlow(
         }
     }
 
+    fun logAuthFailure(stage: String, err: Throwable): Int? {
+        val statusCode = (err as? ApiException)?.statusCode
+        Log.e(
+            "NerdsaGoogleAuth",
+            "stage=$stage exception=${err::class.java.name} statusCode=${statusCode ?: "none"} message=${err.message.orEmpty()}"
+        )
+        return statusCode
+    }
+
+    fun isCancelStatus(code: Int?): Boolean =
+        code == CommonStatusCodes.CANCELED || code == 12501
+
     val resolutionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
     ) { activityResult ->
-        if (activityResult.resultCode != Activity.RESULT_OK || activityResult.data == null) {
-            showError("Google sign-in cancelled. Continuing offline.")
+        val data = activityResult.data
+        Log.d(
+            "NerdsaGoogleAuth",
+            "resolutionResult resultCode=${activityResult.resultCode} hasData=${data != null}"
+        )
+
+        if (data == null) {
+            if (activityResult.resultCode == Activity.RESULT_CANCELED) {
+                showError("Google sign-in cancelled. Continuing offline.")
+            } else {
+                Log.e(
+                    "NerdsaGoogleAuth",
+                    "stage=resolutionResult exception=null statusCode=none resultCode=${activityResult.resultCode} message=Intent data was null"
+                )
+                showError("Google authorization failed (result ${activityResult.resultCode}). Check Logcat tag NerdsaGoogleAuth.")
+            }
             return@rememberLauncherForActivityResult
         }
-        val authResult = runCatching {
+
+        val authResult = try {
             Identity.getAuthorizationClient(context)
-                .getAuthorizationResultFromIntent(activityResult.data!!)
-        }.getOrElse {
-            showError("Could not complete Google authorization.")
+                .getAuthorizationResultFromIntent(data)
+        } catch (err: Throwable) {
+            val code = logAuthFailure("getAuthorizationResultFromIntent", err)
+            if (isCancelStatus(code)) {
+                showError("Google sign-in cancelled. Continuing offline.")
+            } else {
+                val codePart = if (code != null) " (code $code)" else ""
+                showError("Google authorization failed$codePart. Check Logcat tag NerdsaGoogleAuth.")
+            }
             return@rememberLauncherForActivityResult
         }
+
+        if (activityResult.resultCode != Activity.RESULT_OK) {
+            Log.e(
+                "NerdsaGoogleAuth",
+                "stage=resolutionResult exception=null statusCode=none resultCode=${activityResult.resultCode} message=Non-OK result returned without ApiException"
+            )
+            showError("Google authorization failed (result ${activityResult.resultCode}). Check Logcat tag NerdsaGoogleAuth.")
+            return@rememberLauncherForActivityResult
+        }
+
         val token = authResult.accessToken
         if (token.isNullOrBlank()) {
-            showError("No Google access token received.")
+            Log.e(
+                "NerdsaGoogleAuth",
+                "stage=tokenCheck exception=null statusCode=none message=AuthorizationResult returned blank access token"
+            )
+            showError("Google authorization failed: no access token received.")
             return@rememberLauncherForActivityResult
         }
         handleAccessToken(token)
@@ -190,6 +240,10 @@ fun rememberGoogleBackupFlow(
                 if (result.hasResolution()) {
                     val pendingIntent = result.pendingIntent
                     if (pendingIntent == null) {
+                        Log.e(
+                            "NerdsaGoogleAuth",
+                            "stage=authorizeSuccess exception=null statusCode=none message=hasResolution=true but pendingIntent is null"
+                        )
                         showError("Google authorization prompt unavailable.")
                         return@addOnSuccessListener
                     }
@@ -197,20 +251,31 @@ fun rememberGoogleBackupFlow(
                         resolutionLauncher.launch(
                             IntentSenderRequest.Builder(pendingIntent.intentSender).build()
                         )
-                    }.onFailure {
+                    }.onFailure { err ->
+                        logAuthFailure("launchPendingIntent", err)
                         showError("Could not open Google sign-in prompt.")
                     }
                 } else {
                     val token = result.accessToken
                     if (token.isNullOrBlank()) {
-                        showError("No Google access token received.")
+                        Log.e(
+                            "NerdsaGoogleAuth",
+                            "stage=authorizeSuccess exception=null statusCode=none message=No resolution and blank access token"
+                        )
+                        showError("Google authorization failed: no access token received.")
                     } else {
                         handleAccessToken(token)
                     }
                 }
             }
             .addOnFailureListener { err ->
-                showError(err.localizedMessage ?: "Google sign-in unavailable. Check SHA-1/OAuth setup.")
+                val code = logAuthFailure("authorize", err)
+                if (isCancelStatus(code)) {
+                    showError("Google sign-in cancelled. Continuing offline.")
+                } else {
+                    val codePart = if (code != null) " (code $code)" else ""
+                    showError("Google sign-in failed$codePart. Check Logcat tag NerdsaGoogleAuth.")
+                }
             }
     }
 
