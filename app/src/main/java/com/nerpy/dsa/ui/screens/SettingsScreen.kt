@@ -2,8 +2,12 @@ package com.nerpy.dsa.ui.screens
 
 import android.Manifest
 import android.app.TimePickerDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -23,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
@@ -413,7 +418,52 @@ fun SettingsScreen(
                             color = NerpyTextSecondary
                         )
                         Text(
-                            text = "100% offline Python DSA practice · No backend or login",
+                            text = "Master DSA patterns in Python",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NerpyTextSecondary
+                        )
+                    }
+                }
+
+                HorizontalDivider(color = NerpyBorder)
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val title = Uri.encode("Bug report: ")
+                            val bodyText = buildString {
+                                appendLine("**App version:** ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                                appendLine("**Android version:** ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                                appendLine("**Device model:** ${Build.MANUFACTURER} ${Build.MODEL}")
+                                appendLine()
+                                appendLine("## Steps to reproduce")
+                                appendLine("1. ")
+                                appendLine("2. ")
+                                appendLine("3. ")
+                            }
+                            val encodedBody = Uri.encode(bodyText)
+                            val issueUrl = "https://github.com/girigabrelu/Nerdsa/issues/new?title=$title&body=$encodedBody"
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(issueUrl))
+                            try {
+                                context.startActivity(intent)
+                            } catch (_: ActivityNotFoundException) {
+                                Toast.makeText(context, "No browser app found to open this link.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.BugReport, contentDescription = null, tint = NerpyPrimary)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Report a bug",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = NerpyTextPrimary
+                        )
+                        Text(
+                            text = "Open a prefilled issue on GitHub",
                             style = MaterialTheme.typography.bodySmall,
                             color = NerpyTextSecondary
                         )
