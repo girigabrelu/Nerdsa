@@ -24,7 +24,12 @@ data class UserPreferences(
     val reminderMinute: Int = 0,
     val notificationsEnabled: Boolean = true,
     val lastNotificationDateIso: String = "",
-    val lastProblemId: String? = null
+    val lastProblemId: String? = null,
+    val userBio: String = "",
+    val joinedDateIso: String = "",
+    val avatarType: String = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN,
+    val avatarId: String = ProfileStatsCalculator.DEFAULT_AVATAR_ID,
+    val customAvatarPath: String? = null
 )
 
 class PreferencesStore(context: Context) {
@@ -39,7 +44,12 @@ class PreferencesStore(context: Context) {
             reminderMinute = prefs[KEY_REMINDER_MINUTE] ?: 0,
             notificationsEnabled = prefs[KEY_NOTIFICATIONS_ENABLED] ?: true,
             lastNotificationDateIso = prefs[KEY_LAST_NOTIFICATION_DATE].orEmpty(),
-            lastProblemId = prefs[KEY_LAST_PROBLEM_ID]
+            lastProblemId = prefs[KEY_LAST_PROBLEM_ID],
+            userBio = prefs[KEY_USER_BIO].orEmpty(),
+            joinedDateIso = prefs[KEY_JOINED_DATE_ISO].orEmpty(),
+            avatarType = prefs[KEY_AVATAR_TYPE] ?: ProfileStatsCalculator.AVATAR_TYPE_BUILTIN,
+            avatarId = prefs[KEY_AVATAR_ID] ?: ProfileStatsCalculator.DEFAULT_AVATAR_ID,
+            customAvatarPath = prefs[KEY_CUSTOM_AVATAR_PATH]
         )
     }
 
@@ -49,9 +59,48 @@ class PreferencesStore(context: Context) {
         val cleaned = name.trim()
         dataStore.edit { prefs ->
             prefs[KEY_USER_NAME] = cleaned
+            if (prefs[KEY_JOINED_DATE_ISO].isNullOrBlank()) {
+                prefs[KEY_JOINED_DATE_ISO] = todayIso()
+            }
             if (markOnboardingComplete) {
                 prefs[KEY_ONBOARDING_COMPLETED] = true
             }
+        }
+    }
+
+    suspend fun ensureJoinedDateInitialized() {
+        dataStore.edit { prefs ->
+            if (prefs[KEY_JOINED_DATE_ISO].isNullOrBlank()) {
+                prefs[KEY_JOINED_DATE_ISO] = todayIso()
+            }
+        }
+    }
+
+    suspend fun setUserBio(bio: String) {
+        val cleaned = ProfileStatsCalculator.sanitizeBio(bio)
+        dataStore.edit { prefs ->
+            prefs[KEY_USER_BIO] = cleaned
+        }
+    }
+
+    suspend fun setBuiltinAvatar(avatarId: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_AVATAR_TYPE] = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN
+            prefs[KEY_AVATAR_ID] = avatarId.ifBlank { ProfileStatsCalculator.DEFAULT_AVATAR_ID }
+        }
+    }
+
+    suspend fun setCustomAvatar(path: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_AVATAR_TYPE] = ProfileStatsCalculator.AVATAR_TYPE_CUSTOM
+            prefs[KEY_CUSTOM_AVATAR_PATH] = path
+        }
+    }
+
+    suspend fun removeCustomAvatar() {
+        dataStore.edit { prefs ->
+            prefs[KEY_AVATAR_TYPE] = ProfileStatsCalculator.AVATAR_TYPE_BUILTIN
+            prefs.remove(KEY_CUSTOM_AVATAR_PATH)
         }
     }
 
@@ -99,6 +148,11 @@ class PreferencesStore(context: Context) {
         private val KEY_NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val KEY_LAST_NOTIFICATION_DATE = stringPreferencesKey("last_notification_date_iso")
         private val KEY_LAST_PROBLEM_ID = stringPreferencesKey("last_problem_id")
+        private val KEY_USER_BIO = stringPreferencesKey("user_bio")
+        private val KEY_JOINED_DATE_ISO = stringPreferencesKey("joined_date_iso")
+        private val KEY_AVATAR_TYPE = stringPreferencesKey("avatar_type")
+        private val KEY_AVATAR_ID = stringPreferencesKey("avatar_id")
+        private val KEY_CUSTOM_AVATAR_PATH = stringPreferencesKey("custom_avatar_path")
 
         fun todayIso(today: LocalDate = LocalDate.now()): String =
             today.format(DateTimeFormatter.ISO_LOCAL_DATE)

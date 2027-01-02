@@ -30,6 +30,7 @@ import com.nerpy.dsa.ui.screens.PatternDetailScreen
 import com.nerpy.dsa.ui.screens.PatternsScreen
 import com.nerpy.dsa.ui.screens.PlaygroundScreen
 import com.nerpy.dsa.ui.screens.ProblemScreen
+import com.nerpy.dsa.ui.screens.ProfileScreen
 import com.nerpy.dsa.ui.screens.SettingsScreen
 
 private const val DEFAULT_PLAYGROUND_CODE = """# Offline Python Playground
@@ -126,7 +127,13 @@ fun NerpyNavGraph(runnerClient: PythonRunnerClient) {
             HomeScreen(
                 onStartPracticing = { navController.navigate("patterns") },
                 onOpenPlayground = { navController.navigate("playground") },
+                onOpenProfile = { navController.navigate("profile") },
                 onOpenSettings = { navController.navigate("settings") }
+            )
+        }
+        composable("profile") {
+            ProfileScreen(
+                onBack = { navController.popBackStack() }
             )
         }
         composable("settings") {

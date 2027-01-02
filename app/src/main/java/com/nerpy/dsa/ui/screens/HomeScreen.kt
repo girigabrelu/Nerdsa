@@ -2,6 +2,7 @@ package com.nerpy.dsa.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +55,7 @@ import com.nerpy.dsa.data.GreetingHelper
 import com.nerpy.dsa.data.PreferencesStore
 import com.nerpy.dsa.data.UserPreferences
 import com.nerpy.dsa.ui.components.PracticeActivityCard
+import com.nerpy.dsa.ui.components.ProfileAvatar
 import com.nerpy.dsa.ui.theme.NerpyAmber
 import com.nerpy.dsa.ui.theme.NerpyAmberSoft
 import com.nerpy.dsa.ui.theme.NerpyBg
@@ -74,6 +76,7 @@ import java.time.LocalTime
 fun HomeScreen(
     onStartPracticing: () -> Unit,
     onOpenPlayground: () -> Unit,
+    onOpenProfile: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val context = LocalContext.current
@@ -140,21 +143,35 @@ fun HomeScreen(
                     lineHeight = 20.sp
                 )
             }
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(NerpySurface)
-                    .border(1.dp, NerpyBorder, CircleShape)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 4.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Settings,
-                    contentDescription = "Settings",
-                    tint = NerpyTextSecondary,
-                    modifier = Modifier.size(20.dp)
+                ProfileAvatar(
+                    avatarType = prefs.avatarType,
+                    avatarId = prefs.avatarId,
+                    customAvatarPath = prefs.customAvatarPath,
+                    size = 42.dp,
+                    borderColor = NerpyBorder,
+                    borderWidth = 1.dp,
+                    modifier = Modifier.clickable { onOpenProfile() }
                 )
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(NerpySurface)
+                        .border(1.dp, NerpyBorder, CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Settings,
+                        contentDescription = "Settings",
+                        tint = NerpyTextSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
 
