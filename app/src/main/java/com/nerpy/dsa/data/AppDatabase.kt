@@ -57,15 +57,36 @@ data class DailyActivityEntity(
     val problemId: String
 )
 
+@Entity(tableName = "daily_challenge_assignments")
+data class DailyChallengeAssignmentEntity(
+    @PrimaryKey val dateIso: String, // yyyy-MM-dd in device local timezone
+    val questionId: String,
+    val assignedAtMs: Long
+)
+
+@Entity(tableName = "daily_challenge_attempts")
+data class DailyChallengeAttemptEntity(
+    @PrimaryKey val questionId: String,
+    val questionNumber: Int,
+    val category: String,
+    val dateIso: String,
+    val selectedOption: String,
+    val correctOption: String,
+    val isCorrect: Boolean,
+    val submittedAtMs: Long
+)
+
 @Database(
     entities = [
         CodeDraftEntity::class,
         SubmissionEntity::class,
         ProblemProgressEntity::class,
         StreakDayEntity::class,
-        DailyActivityEntity::class
+        DailyActivityEntity::class,
+        DailyChallengeAssignmentEntity::class,
+        DailyChallengeAttemptEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -98,6 +119,36 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_challenge_assignments` (
+                        `dateIso` TEXT NOT NULL,
+                        `questionId` TEXT NOT NULL,
+                        `assignedAtMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`dateIso`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_challenge_attempts` (
+                        `questionId` TEXT NOT NULL,
+                        `questionNumber` INTEGER NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `dateIso` TEXT NOT NULL,
+                        `selectedOption` TEXT NOT NULL,
+                        `correctOption` TEXT NOT NULL,
+                        `isCorrect` INTEGER NOT NULL,
+                        `submittedAtMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`questionId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -105,7 +156,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "nerpy.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

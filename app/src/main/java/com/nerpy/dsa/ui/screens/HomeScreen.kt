@@ -21,24 +21,38 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircleOutline
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,13 +91,18 @@ fun HomeScreen(
     onStartPracticing: () -> Unit,
     onOpenPlayground: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenDailyChallenge: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as NerpyApp
+    val scope = rememberCoroutineScope()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+
     val prefs by app.preferences.userPreferencesFlow.collectAsState(initial = UserPreferences())
     val solvedCount by app.database.appDao().observeSolvedCount().collectAsState(initial = 0)
     val dailyRows by app.database.appDao().observeDailyActivityCounts().collectAsState(initial = emptyList())
+    val challengeAttempts by app.database.appDao().observeDailyChallengeAttempts().collectAsState(initial = emptyList())
     val activeDatesDesc = remember(dailyRows) {
         dailyRows.filter { it.count > 0 }.map { it.dateIso }.sortedDescending()
     }
@@ -105,75 +124,266 @@ fun HomeScreen(
         currentDate = LocalDate.now()
     }
 
+    val todayIso = remember(currentDate) { PreferencesStore.todayIso(currentDate) }
+    val challengeDoneToday = remember(challengeAttempts, todayIso) {
+        challengeAttempts.any { it.dateIso == todayIso }
+    }
+
     val greetingText = GreetingHelper.formatGreeting(prefs.userName, currentTime)
     val supportingText = GreetingHelper.supportingMessage(currentDate)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(NerpyBg)
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp)
-    ) {
-        // Header with personalized greeting and settings icon
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "NERDSA",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NerpyPrimary,
-                    letterSpacing = 1.4.sp
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = greetingText,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = NerpyTextPrimary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = supportingText,
-                    color = NerpyTextSecondary,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 4.dp)
+    val drawerItemColors = NavigationDrawerItemDefaults.colors(
+        unselectedContainerColor = NerpySurface,
+        unselectedIconColor = NerpyTextSecondary,
+        unselectedTextColor = NerpyTextPrimary
+    )
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = NerpySurface,
+                modifier = Modifier.width(290.dp)
             ) {
-                ProfileAvatar(
-                    avatarType = prefs.avatarType,
-                    avatarId = prefs.avatarId,
-                    customAvatarPath = prefs.customAvatarPath,
-                    size = 42.dp,
-                    borderColor = NerpyBorder,
-                    borderWidth = 1.dp,
-                    modifier = Modifier.clickable { onOpenProfile() }
-                )
-                IconButton(
-                    onClick = onOpenSettings,
+                Column(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(NerpySurface)
-                        .border(1.dp, NerpyBorder, CircleShape)
+                        .fillMaxSize()
+                        .padding(horizontal = 14.dp, vertical = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Settings,
-                        contentDescription = "Settings",
-                        tint = NerpyTextSecondary,
-                        modifier = Modifier.size(20.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        ProfileAvatar(
+                            avatarType = prefs.avatarType,
+                            avatarId = prefs.avatarId,
+                            customAvatarPath = prefs.customAvatarPath,
+                            size = 44.dp,
+                            borderColor = NerpyBorder,
+                            borderWidth = 1.dp
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Nerdsa",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = NerpyPrimary
+                            )
+                            Text(
+                                text = prefs.userName.ifBlank { "Offline DSA Practice" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NerpyTextSecondary,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = NerpyBorder, modifier = Modifier.padding(vertical = 8.dp))
+
+                    Text(
+                        text = "CHALLENGE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NerpyTextSecondary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = "Daily Interview Challenge",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                            )
+                        },
+                        selected = true,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                onOpenDailyChallenge()
+                            }
+                        },
+                        icon = { Icon(Icons.Rounded.Quiz, contentDescription = null) },
+                        badge = {
+                            Text(
+                                text = if (challengeDoneToday) "Done" else "New",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (challengeDoneToday) NerpyMint else NerpyAmber,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (challengeDoneToday) NerpyMintSoft else NerpyAmberSoft)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        },
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = NerpyPrimarySoft,
+                            selectedIconColor = NerpyPrimary,
+                            selectedTextColor = NerpyPrimary
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    HorizontalDivider(color = NerpyBorder, modifier = Modifier.padding(vertical = 8.dp))
+
+                    Text(
+                        text = "NAVIGATION",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NerpyTextSecondary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = { Text("Home", style = MaterialTheme.typography.labelLarge) },
+                        selected = false,
+                        onClick = { scope.launch { drawerState.close() } },
+                        icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                        colors = drawerItemColors,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("DSA Patterns", style = MaterialTheme.typography.labelLarge) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                onStartPracticing()
+                            }
+                        },
+                        icon = { Icon(Icons.Rounded.ViewList, contentDescription = null) },
+                        colors = drawerItemColors,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Code Playground", style = MaterialTheme.typography.labelLarge) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                onOpenPlayground()
+                            }
+                        },
+                        icon = { Icon(Icons.Rounded.Terminal, contentDescription = null) },
+                        colors = drawerItemColors,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Profile", style = MaterialTheme.typography.labelLarge) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                onOpenProfile()
+                            }
+                        },
+                        icon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+                        colors = drawerItemColors,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text("Settings", style = MaterialTheme.typography.labelLarge) },
+                        selected = false,
+                        onClick = {
+                            scope.launch {
+                                drawerState.close()
+                                onOpenSettings()
+                            }
+                        },
+                        icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+                        colors = drawerItemColors,
+                        shape = RoundedCornerShape(12.dp)
                     )
                 }
             }
         }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(NerpyBg)
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            // Refined top bar: left menu icon + Nerdsa brand on left; avatar + smaller Settings on right
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    IconButton(
+                        onClick = { scope.launch { drawerState.open() } },
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(NerpySurface)
+                            .border(1.dp, NerpyBorder, CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Menu,
+                            contentDescription = "Open menu",
+                            tint = NerpyTextPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Text(
+                        text = "NERDSA",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NerpyPrimary,
+                        letterSpacing = 1.4.sp
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ProfileAvatar(
+                        avatarType = prefs.avatarType,
+                        avatarId = prefs.avatarId,
+                        customAvatarPath = prefs.customAvatarPath,
+                        size = 38.dp,
+                        borderColor = NerpyBorder,
+                        borderWidth = 1.dp,
+                        modifier = Modifier.clickable { onOpenProfile() }
+                    )
+                    IconButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(NerpySurface)
+                            .border(1.dp, NerpyBorder, CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = NerpyTextSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Personalized greeting preserved verbatim
+            Text(
+                text = greetingText,
+                style = MaterialTheme.typography.headlineMedium,
+                color = NerpyTextPrimary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = supportingText,
+                color = NerpyTextSecondary,
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            )
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -377,5 +587,6 @@ fun HomeScreen(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
+    }
     }
 }

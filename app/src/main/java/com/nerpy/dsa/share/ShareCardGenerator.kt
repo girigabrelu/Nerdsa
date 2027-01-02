@@ -1,6 +1,7 @@
 package com.nerpy.dsa.share
 
 import android.content.ClipData
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -11,6 +12,9 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -38,7 +42,7 @@ data class GeneratedShareCard(
  */
 object ShareCardGenerator {
     private const val CARD_WIDTH = 1080
-    private const val CARD_HEIGHT = 1350
+    private const val CARD_HEIGHT = 1560
     private const val SHARE_DIR = "shared"
     private const val SHARE_FILENAME = "nerdsa_work_showcase.png"
 
@@ -302,14 +306,18 @@ object ShareCardGenerator {
                 )
                 y += 56f
 
+                // Reserved footer zone so content can never overlap "By Nerdsa"
+                val contentMaxBottomY = CARD_HEIGHT - 166f
+
                 // Topic-wise completion (up to 4 real categories)
                 val visibleTopics = stats.topicProgress.take(4)
-                if (visibleTopics.isNotEmpty()) {
+                if (visibleTopics.isNotEmpty() && y + 38f < contentMaxBottomY) {
                     canvas.drawText("TOPIC COMPLETION", left, y + 18f, sectionPaint)
                     y += 38f
 
                     val barColors = listOf(COL_PRIMARY, COL_LAVENDER, COL_MINT, COL_AMBER)
                     visibleTopics.forEachIndexed { idx, topic ->
+                        if (y + 66f > contentMaxBottomY) return@forEachIndexed
                         val topicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                             typeface = medium
                             textSize = 24f
@@ -336,10 +344,10 @@ object ShareCardGenerator {
                     }
                 }
 
-                // Real earned achievements (only shown if actually unlocked)
+                // Real earned achievements (only shown if actually unlocked and fits cleanly above footer)
                 val visibleBadges = stats.achievements.take(3)
-                if (visibleBadges.isNotEmpty()) {
-                    y += 12f
+                if (visibleBadges.isNotEmpty() && y + 64f <= contentMaxBottomY) {
+                    y += 16f
                     var badgeX = left
                     val badgePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                         typeface = semiBold
@@ -360,18 +368,19 @@ object ShareCardGenerator {
                 }
             }
 
-            // D. Subtle bottom branding — exact text "By Nerdsa"
-            val footerLineY = CARD_HEIGHT - 146f
+            // D. Subtle bottom branding — exact text "By Nerdsa" with generous clearance
+            val footerLineY = CARD_HEIGHT - 130f
             canvas.drawLine(left, footerLineY, right, footerLineY, linePaint)
 
             val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = semiBold
-                textSize = 28f
-                color = COL_TEXT_SECONDARY
+                textSize = 30f
+                color = COL_TEXT_PRIMARY.let { Color.argb(190, Color.red(it), Color.green(it), Color.blue(it)) }
                 textAlign = Paint.Align.CENTER
                 letterSpacing = 0.04f
             }
-            canvas.drawText("By Nerdsa", CARD_WIDTH / 2f, CARD_HEIGHT - 96f, footerPaint)
+            val footerBaselineY = footerLineY + 56f
+            canvas.drawText("By Nerdsa", CARD_WIDTH / 2f, footerBaselineY, footerPaint)
 
             // Save to cacheDir/shared/ for FileProvider sharing
             val outDir = File(context.applicationContext.cacheDir, SHARE_DIR)
@@ -383,6 +392,85 @@ object ShareCardGenerator {
                 }
             }
             GeneratedShareCard(file = outFile, bitmap = bitmap)
+        }
+    }
+
+    /**
+     * Saves the generated PNG showcase image to Pictures/Nerdsa using MediaStore on Android 10+,
+     * or app-accessible external Pictures directory on older versions. Reuses a content-hashed
+     * filename so repeated taps do not create cluttering duplicate files.
+     */
+    suspend fun saveToGallery(
+        context: Context,
+        bitmap: Bitmap,
+        contentFingerprint: String
+    ): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val hash = contentFingerprint.hashCode().toUInt().toString(16)
+            val displayName = "Nerdsa_Work_Showcase_$hash.png"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val resolver = context.applicationContext.contentResolver
+                val relativePath = "${Environment.DIRECTORY_PICTURES}/Nerdsa"
+
+                // Check if an identical card already exists to avoid duplicates
+                val existingUri = resolver.query(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    arrayOf(MediaStore.Images.Media._ID),
+                    "${MediaStore.Images.Media.DISPLAY_NAME} = ? AND ${MediaStore.Images.Media.RELATIVE_PATH} = ?",
+                    arrayOf(displayName, "$relativePath/"),
+                    null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val id = cursor.getLong(0)
+                        android.content.ContentUris.withAppendedId(
+                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                            id
+                        )
+                    } else null
+                }
+
+                if (existingUri != null) {
+                    return@runCatching "Already saved in Pictures/Nerdsa"
+                }
+
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, relativePath)
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: error("Could not create image in Pictures.")
+                try {
+                    resolver.openOutputStream(uri)?.use { out ->
+                        if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                            error("Failed to encode PNG image.")
+                        }
+                    } ?: error("Could not open output stream.")
+                    values.clear()
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                } catch (t: Throwable) {
+                    resolver.delete(uri, null, null)
+                    throw t
+                }
+                "Saved to Pictures/Nerdsa"
+            } else {
+                val dir = File(
+                    context.applicationContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES),
+                    "Nerdsa"
+                )
+                if (!dir.exists()) dir.mkdirs()
+                val outFile = File(dir, displayName)
+                if (!outFile.exists()) {
+                    FileOutputStream(outFile).use { fos ->
+                        if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)) {
+                            error("Failed to encode PNG image.")
+                        }
+                    }
+                }
+                "Saved to Pictures/Nerdsa"
+            }
         }
     }
 

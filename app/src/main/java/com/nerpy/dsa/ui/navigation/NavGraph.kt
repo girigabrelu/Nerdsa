@@ -24,6 +24,8 @@ import com.nerpy.dsa.NerPySplash
 import com.nerpy.dsa.NerpyApp
 import com.nerpy.dsa.data.PlaygroundVerdict
 import com.nerpy.dsa.runner.PythonRunnerClient
+import com.nerpy.dsa.ui.screens.DailyChallengeDashboardScreen
+import com.nerpy.dsa.ui.screens.DailyChallengeQuestionScreen
 import com.nerpy.dsa.ui.screens.HomeScreen
 import com.nerpy.dsa.ui.screens.OnboardingScreen
 import com.nerpy.dsa.ui.screens.PatternDetailScreen
@@ -128,7 +130,33 @@ fun NerpyNavGraph(runnerClient: PythonRunnerClient) {
                 onStartPracticing = { navController.navigate("patterns") },
                 onOpenPlayground = { navController.navigate("playground") },
                 onOpenProfile = { navController.navigate("profile") },
+                onOpenDailyChallenge = { navController.navigate("daily_challenge") },
                 onOpenSettings = { navController.navigate("settings") }
+            )
+        }
+        composable("daily_challenge") {
+            DailyChallengeDashboardScreen(
+                onBack = { navController.popBackStack() },
+                onOpenTodayChallenge = { navController.navigate("daily_challenge/today") },
+                onOpenHistoryQuestion = { questionId ->
+                    navController.navigate("daily_challenge/history/$questionId")
+                }
+            )
+        }
+        composable("daily_challenge/today") {
+            DailyChallengeQuestionScreen(
+                historyQuestionId = null,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = "daily_challenge/history/{questionId}",
+            arguments = listOf(navArgument("questionId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val questionId = backStackEntry.arguments?.getString("questionId")
+            DailyChallengeQuestionScreen(
+                historyQuestionId = questionId,
+                onBack = { navController.popBackStack() }
             )
         }
         composable("profile") {

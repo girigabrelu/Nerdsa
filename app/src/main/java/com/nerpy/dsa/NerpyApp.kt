@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import com.nerpy.dsa.data.AppDatabase
+import com.nerpy.dsa.data.InterviewChallengeRepository
 import com.nerpy.dsa.data.PatternRepository
 import com.nerpy.dsa.data.PreferencesStore
 import com.nerpy.dsa.reminder.ReminderScheduler
@@ -19,6 +20,8 @@ class NerpyApp : Application() {
         private set
     lateinit var repository: PatternRepository
         private set
+    lateinit var interviewRepository: InterviewChallengeRepository
+        private set
     lateinit var preferences: PreferencesStore
         private set
 
@@ -31,6 +34,7 @@ class NerpyApp : Application() {
 
         database = AppDatabase.getInstance(this)
         repository = PatternRepository(this)
+        interviewRepository = InterviewChallengeRepository(this)
         preferences = PreferencesStore(this)
         ensureNotificationChannel(this)
 

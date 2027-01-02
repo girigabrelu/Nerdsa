@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -27,15 +28,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -142,6 +144,8 @@ fun ProfileScreen(
 
     var showEditDialog by remember { mutableStateOf(false) }
     var isGeneratingCard by remember { mutableStateOf(false) }
+    var isSavingDownload by remember { mutableStateOf(false) }
+    var downloadMessage by remember { mutableStateOf<String?>(null) }
     var shareCard by remember { mutableStateOf<GeneratedShareCard?>(null) }
     var shareError by remember { mutableStateOf<String?>(null) }
 
@@ -157,7 +161,22 @@ fun ProfileScreen(
         ShareCardPreviewDialog(
             card = shareCard,
             isLoading = isGeneratingCard,
+            isDownloading = isSavingDownload,
+            downloadStatus = downloadMessage,
             errorMessage = shareError,
+            onDownload = { card ->
+                if (isSavingDownload) return@ShareCardPreviewDialog
+                isSavingDownload = true
+                downloadMessage = null
+                shareError = null
+                val fingerprint = "${prefs.userName}|${prefs.userBio}|${prefs.avatarType}|${prefs.avatarId}|${prefs.customAvatarPath}|${stats.solvedCount}|${stats.currentStreak}|${stats.longestStreak}|${stats.practiceDays}|${stats.completedPatterns}"
+                scope.launch {
+                    ShareCardGenerator.saveToGallery(context, card.bitmap, fingerprint)
+                        .onSuccess { msg -> downloadMessage = msg }
+                        .onFailure { err -> shareError = err.message ?: "Could not save image." }
+                    isSavingDownload = false
+                }
+            },
             onShare = { file ->
                 ShareCardGenerator.launchSharesheet(context, file).onFailure { err ->
                     shareError = err.message ?: "Could not open the share sheet."
@@ -166,6 +185,8 @@ fun ProfileScreen(
             onDismiss = {
                 shareCard = null
                 isGeneratingCard = false
+                isSavingDownload = false
+                downloadMessage = null
                 shareError = null
             }
         )
@@ -365,7 +386,7 @@ fun ProfileScreen(
                         value = "${stats.practiceDays}",
                         accent = NerpyLavender,
                         softBg = NerpyLavenderSoft,
-                        icon = Icons.Rounded.TrendingUp
+                        icon = Icons.AutoMirrored.Rounded.TrendingUp
                     )
                 }
             }
@@ -907,7 +928,10 @@ private fun EditProfileDialog(
 private fun ShareCardPreviewDialog(
     card: GeneratedShareCard?,
     isLoading: Boolean,
+    isDownloading: Boolean,
+    downloadStatus: String?,
     errorMessage: String?,
+    onDownload: (GeneratedShareCard) -> Unit,
     onShare: (java.io.File) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -918,16 +942,16 @@ private fun ShareCardPreviewDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 18.dp),
             shape = RoundedCornerShape(22.dp),
             color = NerpySurface
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
                     text = "Share My Work",
@@ -956,14 +980,6 @@ private fun ShareCardPreviewDialog(
                             }
                         }
                     }
-                    errorMessage != null -> {
-                        Text(
-                            text = errorMessage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = NerpyCoral,
-                            textAlign = TextAlign.Center
-                        )
-                    }
                     card != null -> {
                         Image(
                             bitmap = card.bitmap.asImageBitmap(),
@@ -978,30 +994,96 @@ private fun ShareCardPreviewDialog(
                     }
                 }
 
+                downloadStatus?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = NerpyMint,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                errorMessage?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NerpyCoral,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
                         border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
                             brush = SolidColor(NerpyBorder)
                         )
                     ) {
-                        Text("Close", color = NerpyTextPrimary, style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = "Close",
+                            color = NerpyTextPrimary,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { card?.let(onDownload) },
+                        enabled = card != null && !isLoading && !isDownloading,
+                        modifier = Modifier.weight(1.15f),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(
+                            brush = SolidColor(NerpyPrimary.copy(alpha = 0.5f))
+                        )
+                    ) {
+                        if (isDownloading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(15.dp),
+                                strokeWidth = 2.dp,
+                                color = NerpyPrimary
+                            )
+                        } else {
+                            Icon(
+                                Icons.Rounded.Download,
+                                contentDescription = null,
+                                tint = NerpyPrimary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Download",
+                                color = NerpyPrimary,
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1
+                            )
+                        }
                     }
                     Button(
                         onClick = { card?.file?.let(onShare) },
                         enabled = card != null && !isLoading,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = NerpyPrimary)
                     ) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Share", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                        Icon(
+                            Icons.Rounded.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Share",
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1
+                        )
                     }
                 }
             }
