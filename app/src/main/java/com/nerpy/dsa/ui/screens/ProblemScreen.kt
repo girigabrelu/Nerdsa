@@ -1,5 +1,6 @@
 package com.nerpy.dsa.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,6 +43,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -90,7 +93,12 @@ import com.nerpy.dsa.ui.theme.NerpyPrimary
 import com.nerpy.dsa.ui.theme.NerpySurface
 import com.nerpy.dsa.ui.theme.NerpyTextPrimary
 import com.nerpy.dsa.ui.theme.NerpyTextSecondary
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nerpy.dsa.ui.theme.difficultyColor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -127,7 +135,8 @@ fun ProblemScreen(
         mutableStateOf(TextFieldValue(problem.starterCode, TextRange(problem.starterCode.length)))
     }
     var draftLoaded by remember(problem.id) { mutableStateOf(false) }
-    var userEditedBeforeLoad by remember(problem.id) { mutableStateOf(false) }
+    var isDirty by remember(problem.id) { mutableStateOf(false) }
+    var showResetDialog by remember { mutableStateOf(false) }
     var isEditorFocused by remember { mutableStateOf(false) }
     var hintsRevealed by rememberSaveable(problem.id) { mutableIntStateOf(0) }
     var isRunning by remember { mutableStateOf(false) }
@@ -135,6 +144,9 @@ fun ProblemScreen(
     var lastWasSample by remember(problem.id) { mutableStateOf(true) }
     var userTimeInput by rememberSaveable(problem.id) { mutableStateOf("") }
     var userSpaceInput by rememberSaveable(problem.id) { mutableStateOf("") }
+
+    // Detached IO scope so flushing on back press / ON_STOP finishes even if the screen leaves composition
+    val persistScope = remember(problem.id) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
 
     val density = LocalDensity.current
     val isImeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -144,24 +156,86 @@ fun ProblemScreen(
         if (selectedTab != 1) isEditorFocused = false
     }
 
-    // Load saved code draft once without clobbering active typing/cursor
+    // Flush current code draft immediately ONLY after initial load completed and user modified code
+    val flushDraftNow: () -> Unit = {
+        if (draftLoaded && isDirty) {
+            val snapshot = codeValue.text
+            isDirty = false
+            persistScope.launch {
+                dao.upsertDraft(CodeDraftEntity(problem.id, snapshot, System.currentTimeMillis()))
+            }
+        }
+    }
+
+    // Load saved code draft once keyed by stable problem.id.
+    // Starter code is shown ONLY if no saved draft exists, and never overwrites a saved draft.
     LaunchedEffect(problem.id) {
         app.preferences.setLastProblemId(problem.id)
         val saved = dao.getDraft(problem.id)
-        if (!userEditedBeforeLoad && saved != null && saved.code.isNotBlank()) {
+        if (saved != null) {
             codeValue = TextFieldValue(saved.code, TextRange(saved.code.length))
         }
         draftLoaded = true
     }
 
-    // Auto-save code draft with debounce
-    LaunchedEffect(codeValue.text, draftLoaded) {
-        if (!draftLoaded) return@LaunchedEffect
-        delay(500)
-        dao.upsertDraft(CodeDraftEntity(problem.id, codeValue.text, System.currentTimeMillis()))
+    // Auto-save code draft with short debounce while typing (never writes starter code before editing)
+    LaunchedEffect(codeValue.text, draftLoaded, isDirty) {
+        if (!draftLoaded || !isDirty) return@LaunchedEffect
+        delay(450)
+        val snapshot = codeValue.text
+        isDirty = false
+        dao.upsertDraft(CodeDraftEntity(problem.id, snapshot, System.currentTimeMillis()))
+    }
+
+    // Save immediately when app goes to background
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        flushDraftNow()
+    }
+
+    // Save immediately on system back press
+    BackHandler {
+        flushDraftNow()
+        onBack()
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            containerColor = NerpySurface,
+            title = { Text("Reset code?", color = NerpyTextPrimary) },
+            text = {
+                Text(
+                    "This will replace your saved code for this problem with the starter code.",
+                    color = NerpyTextSecondary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetDialog = false
+                        val starter = problem.starterCode
+                        codeValue = TextFieldValue(starter, TextRange(starter.length))
+                        isDirty = false
+                        persistScope.launch {
+                            dao.upsertDraft(CodeDraftEntity(problem.id, starter, System.currentTimeMillis()))
+                        }
+                    }
+                ) {
+                    Text("Reset", color = NerpyCoral, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text("Cancel", color = NerpyTextSecondary)
+                }
+            }
+        )
     }
 
     val executeCode = { sampleOnly: Boolean ->
+        // Save immediately on Run or Submit so latest edits are never lost
+        flushDraftNow()
         scope.launch {
             isRunning = true
             selectedTab = 1
@@ -256,15 +330,20 @@ fun ProblemScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            flushDraftNow()
+                            onBack()
+                        }
+                    ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        userEditedBeforeLoad = true
-                        codeValue = TextFieldValue(problem.starterCode, TextRange(problem.starterCode.length))
-                    }) {
+                    IconButton(
+                        onClick = { showResetDialog = true },
+                        enabled = draftLoaded
+                    ) {
                         Icon(Icons.Rounded.Restore, contentDescription = "Reset code", tint = NerpyTextSecondary)
                     }
                 },
@@ -412,10 +491,13 @@ fun ProblemScreen(
                             // No nested verticalScroll — smooth single-scroll container, zero crash
                             PythonCodeEditor(
                                 value = codeValue,
-                                onValueChange = {
-                                    userEditedBeforeLoad = true
-                                    codeValue = it
+                                onValueChange = { incoming ->
+                                    if (incoming.text != codeValue.text) {
+                                        isDirty = true
+                                    }
+                                    codeValue = incoming
                                 },
+                                readOnly = !draftLoaded,
                                 minHeight = 200.dp,
                                 onFocusChanged = { focused -> isEditorFocused = focused }
                             )
@@ -493,9 +575,12 @@ fun ProblemScreen(
                         AnimatedVisibility(visible = isEditorFocused && isImeVisible) {
                             CodingKeyboardToolbar(
                                 value = codeValue,
-                                onValueChange = {
-                                    userEditedBeforeLoad = true
-                                    codeValue = it
+                                onValueChange = { incoming ->
+                                    if (!draftLoaded) return@CodingKeyboardToolbar
+                                    if (incoming.text != codeValue.text) {
+                                        isDirty = true
+                                    }
+                                    codeValue = incoming
                                 }
                             )
                         }
