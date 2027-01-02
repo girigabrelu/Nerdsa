@@ -305,68 +305,49 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            // Refined top bar: left menu icon + Nerdsa brand on left; avatar + smaller Settings on right
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            // Top bar: menu button on left, centered 24sp bold NERDSA title, profile avatar on right
+            Box(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                IconButton(
+                    onClick = { scope.launch { drawerState.open() } },
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(NerpySurface)
+                        .border(1.dp, NerpyBorder, CircleShape)
                 ) {
-                    IconButton(
-                        onClick = { scope.launch { drawerState.open() } },
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(NerpySurface)
-                            .border(1.dp, NerpyBorder, CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Menu,
-                            contentDescription = "Open menu",
-                            tint = NerpyTextPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Text(
-                        text = "NERDSA",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = NerpyPrimary,
-                        letterSpacing = 1.4.sp
+                    Icon(
+                        imageVector = Icons.Rounded.Menu,
+                        contentDescription = "Open menu",
+                        tint = NerpyTextPrimary,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ProfileAvatar(
-                        avatarType = prefs.avatarType,
-                        avatarId = prefs.avatarId,
-                        customAvatarPath = prefs.customAvatarPath,
-                        size = 38.dp,
-                        borderColor = NerpyBorder,
-                        borderWidth = 1.dp,
-                        modifier = Modifier.clickable { onOpenProfile() }
-                    )
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(NerpySurface)
-                            .border(1.dp, NerpyBorder, CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = "Settings",
-                            tint = NerpyTextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
+                Text(
+                    text = "NERDSA",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    ),
+                    color = NerpyPrimary,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
+                ProfileAvatar(
+                    avatarType = prefs.avatarType,
+                    avatarId = prefs.avatarId,
+                    customAvatarPath = prefs.customAvatarPath,
+                    size = 38.dp,
+                    borderColor = NerpyBorder,
+                    borderWidth = 1.dp,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .clickable { onOpenProfile() }
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
